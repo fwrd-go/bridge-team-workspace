@@ -160,7 +160,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .spine{padding:10px;gap:8px}
 .stage{row-gap:22px}
 @media(max-width:640px){.stage{row-gap:18px}.spine-title,.switch-title{display:flex;font-size:12px;letter-spacing:.06em}.switch-title{grid-column:1/-1;width:100%;margin:0 0 2px}.other-spaces{gap:7px}.spine{padding:8px;gap:6px}.switch-name{font-size:11px}}
-</style>
+.email-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #555;padding-bottom:16px;margin-bottom:18px}.email-toolbar h3{margin:0}.email-toolbar a{text-decoration:none;text-align:center}.email-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.email-actions{display:flex;justify-content:flex-end}.email-composer label{color:#fff}.email-composer textarea{min-height:140px}@media(max-width:640px){.email-fields{grid-template-columns:1fr}.email-actions .button{width:100%}.email-toolbar{gap:8px}.email-toolbar a{font-size:12px}}</style>
 </head>
 <body>
 <div class="shell">
@@ -353,16 +353,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function enhanceEmailView(){
     const socialForm=document.querySelector('form[data-form="social"]');
     if(socialForm){
-      const blurb=socialForm.previousElementSibling;if(blurb)blurb.textContent='Attach a photo, JPG, or PDF. On supported phones, share the caption and file through the device share sheet, then finish the post in the social app.';
+      
       const captionField=socialForm.querySelector('.field'),platforms=socialForm.querySelector('.platforms');
-      if(captionField)captionField.insertAdjacentHTML('afterend','<div class="file-picker"><label for="socialMediaInput"><strong>Attach images or PDF</strong></label><div class="small muted" style="margin-top:5px">Choose a photo/JPG or PDF from this device.</div><input id="socialMediaInput" type="file" accept="image/*,.jpg,.jpeg,.pdf" multiple></div><div id="socialAttachmentList" class="social-attachments">'+socialAttachmentMarkup()+'</div><div class="social-handoff-note">The file stays selected in this demo. If the share sheet cannot pass it to your social app, attach it there manually.</div>');
+      if(captionField)captionField.insertAdjacentHTML('afterend','<div class="file-picker"><label for="socialMediaInput"><strong>Attach images or PDF</strong></label><input id="socialMediaInput" type="file" accept="image/*,.jpg,.jpeg,.pdf" multiple></div><div id="socialAttachmentList" class="social-attachments">'+socialAttachmentMarkup()+'</div>');
       if(platforms)platforms.insertAdjacentHTML('afterbegin','<button class="button primary" type="submit" name="socialAction" value="share">Share caption + media</button>');
     }
   }
-  function renderEmail(){return `${panelHeader('Email & Media','')}
-    <div class="two-col"><section class="card"><h3>CONNECT</h3><a class="button primary" href="https://mail.google.com/" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Open CONNECT inbox</a></section>
-    <section class="card"><h3>Draft a message</h3><form class="form-stack" data-form="email-draft"><div class="field"><label>To</label><input name="to" type="email" placeholder="Recipient email"></div><div class="field"><label>Subject</label><input name="subject" maxlength="140" placeholder="Subject"></div><div class="field"><label>Message</label><textarea name="body" placeholder="Write the draft"></textarea></div><button class="button primary" type="submit">Continue in Gmail</button><p class="small muted" style="margin:0">Confirm the From address in Gmail before sending.</p></form></section></div>
-    <section class="card" style="margin-top:12px"><h3>Social post handoff</h3><p class="small muted">Prepare copy here, then open the social app. The post is not published by BKOP; attach selected media in the social app.</p><form class="form-stack" data-form="social"><div class="field"><label>Caption or post copy</label><textarea name="caption" maxlength="2000" placeholder="Draft social copy…">${esc(data.socialDraft)}</textarea></div><div class="platforms"><button class="button" type="submit" name="socialAction" value="copy">Copy caption</button><button class="button" type="submit" name="socialAction" value="facebook">Open Facebook</button><button class="button" type="submit" name="socialAction" value="instagram">Open Instagram</button></div></form></section>`}
+  function renderEmail(){return `
+    <section class="card email-composer"><div class="email-toolbar"><h3>CONNECT</h3><a class="button primary" href="https://mail.google.com/" target="_blank" rel="noopener">Open CONNECT inbox ↗</a></div>
+    <h3>Draft a message</h3><form class="form-stack" data-form="email-draft"><div class="email-fields"><div class="field"><label for="emailTo">To</label><input id="emailTo" name="to" type="email" multiple placeholder="Recipient email"></div><div class="field"><label for="emailSubject">Subject</label><input id="emailSubject" name="subject" maxlength="140" placeholder="Subject"></div></div><div class="field"><label for="emailBody">Message</label><textarea id="emailBody" name="body" placeholder="Write your message"></textarea></div><div class="email-actions"><button class="button primary" type="submit">Open draft in Gmail ↗</button></div></form></section>
+    <section class="card" style="margin-top:12px"><h3>Social media</h3><form class="form-stack" data-form="social"><div class="field"><label>Caption</label><textarea name="caption" maxlength="2000" placeholder="Draft social copy…">${esc(data.socialDraft)}</textarea></div><div class="platforms"><button class="button" type="submit" name="socialAction" value="copy">Copy caption</button><button class="button" type="submit" name="socialAction" value="facebook">Open Facebook</button><button class="button" type="submit" name="socialAction" value="instagram">Open Instagram</button></div></form></section>`}
   let firebaseStatus={state:'connecting',configured:false,user:null,message:'Connecting to the BKOP Firebase project…'};
   function updateFirebaseUI(status){
     firebaseStatus=status||firebaseStatus;
@@ -534,7 +534,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(kind==='event'){data.events.push({id:id(),org:data.org,title:f.get('title').trim(),date:f.get('date'),time:f.get('time'),where:f.get('where').trim()});commit();toast('Event added');return}
     if(kind==='alias'){const a=f.get('alias').trim();if(a&&!data.aliases.includes(a))data.aliases.push(a);commit();toast('Alias added to demo list');return}
     if(kind==='inbox'){data.inbox=f.get('inbox').trim();commit();toast('Inbox saved in demo');return}
-    if(kind==='email-draft'){const params=new URLSearchParams({view:'cm',fs:'1',to:f.get('to')||'',su:f.get('subject')||'',body:f.get('body')||''});window.open('https://mail.google.com/mail/?'+params.toString(),'_blank','noopener');toast('Gmail draft opened; review before sending');return}
+    if(kind==='email-draft'){const params=new URLSearchParams({view:'cm',fs:'1',to:f.get('to')||'',su:f.get('subject')||'',body:f.get('body')||''});window.open('https://mail.google.com/mail/?'+params.toString(),'_blank','noopener');return}
     if(kind==='social'){
       data.socialDraft=f.get('caption').trim();save();
       const action=e.submitter&&e.submitter.value;
