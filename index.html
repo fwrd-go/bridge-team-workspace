@@ -148,6 +148,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .comment-actions .mini:active{transform:translateY(2px);box-shadow:none}
 @media(hover:none){.button:not(.primary):hover,.mini:not(.primary):hover{background:#000;color:#fff}.button.primary:hover,.mini.primary:hover{background:#fff;color:#000}.button:active,.mini:active{background:#fff;color:#000}.button.primary:active,.mini.primary:active{background:#000;color:#fff}.module-link:not([aria-current=page]):hover,.switch-space:not([aria-current=page]):not([aria-pressed=true]):hover{background:#000;color:#fff}}
 @media(prefers-reduced-motion:reduce){.button,.mini,.top-note-edit{transition:none}}
+
+/* FWRD navigation hierarchy: white headings and breathing room. */
+.spine-title,.switch-title{display:flex;align-items:center;gap:10px;color:#fff;font-size:13px;font-weight:850;letter-spacing:.09em;text-align:left;margin:0 0 8px;line-height:1.25}
+.spine-title::after{content:"";height:2px;background:#fff;flex:1}
+.switch-title{margin-bottom:3px}
+.other-spaces{gap:10px}
+.switch-space{border-color:#fff}
+.switch-name,.module-link:not([aria-current=page]) span:last-child{color:#fff}
+.switch-space:hover .switch-name,.switch-space[aria-pressed=true] .switch-name,.switch-space[aria-current=page] .switch-name,.module-link:hover span:last-child{color:inherit}
+.spine{padding:10px;gap:8px}
+.stage{row-gap:22px}
+@media(max-width:640px){.stage{row-gap:18px}.spine-title,.switch-title{display:flex;font-size:12px;letter-spacing:.06em}.switch-title{grid-column:1/-1;width:100%;margin:0 0 2px}.other-spaces{gap:7px}.spine{padding:8px;gap:6px}.switch-name{font-size:11px}}
 </style>
 </head>
 <body>
