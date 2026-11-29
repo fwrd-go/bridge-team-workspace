@@ -161,6 +161,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .stage{row-gap:22px}
 @media(max-width:640px){.stage{row-gap:18px}.spine-title,.switch-title{display:flex;font-size:12px;letter-spacing:.06em}.switch-title{grid-column:1/-1;width:100%;margin:0 0 2px}.other-spaces{gap:7px}.spine{padding:8px;gap:6px}.switch-name{font-size:11px}}
 .email-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid #555;padding-bottom:16px;margin-bottom:18px}.email-toolbar h3{margin:0}.email-toolbar a{text-decoration:none;text-align:center}.email-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.email-actions{display:flex;justify-content:flex-end}.email-composer label{color:#fff}.email-composer textarea{min-height:140px}@media(max-width:640px){.email-fields{grid-template-columns:1fr}.email-actions .button{width:100%}.email-toolbar{gap:8px}.email-toolbar a{font-size:12px}}.email-gateway{display:grid;gap:14px}.email-inbox-heading{display:grid;gap:5px}.email-inbox-heading span,.email-filter-heading{font-size:12px;font-weight:800;letter-spacing:.08em;color:#fff}.email-inbox-heading h3{margin:0;overflow-wrap:anywhere}.email-gateway .email-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;min-height:46px;padding:12px 15px}.email-filter-heading{border-top:1px solid #666;padding-top:16px}.email-filter-list{display:grid;gap:8px}.email-filter{border:1px solid #777;border-radius:9px;color:#fff;background:#080808;font-weight:600}.email-filter:hover,.email-filter:focus-visible,.email-filter:active{background:#fff;color:#000}.email-filter:active{transform:translateY(1px)}
+.governance-nav{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin:16px 0}.governance-nav .card{margin:0;display:grid;gap:10px;align-content:start}.governance-nav h2{font-size:18px;color:#fff;margin:0;font-weight:800}.governance-nav p{margin:0;color:#fff;font-size:13px}.governance-board .button{display:flex;justify-content:space-between;gap:12px;text-align:left}.governance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.governance-grid .module-link{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:10px;min-height:42px;font-size:13px}.governance-grid .module-link span:last-child{font-size:16px}.governance-board .button[aria-current=page]{box-shadow:inset 0 0 0 2px #000;transform:none}@media(max-width:640px){.governance-nav{grid-template-columns:1fr;gap:10px;margin:12px 0}.governance-nav h2{font-size:16px}}
 </style>
 </head>
 <body>
@@ -182,6 +183,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <button class="module-link" type="button" data-view="email"><span class="module-icon">✉</span><span><span class="desktop-label">Email &amp; Media</span><span class="mobile-label">Email &amp; Media</span></span></button>
     </nav>
     <aside class="other-spaces" id="otherSpaces" aria-label="Other workspaces"></aside>
+  </section>
+  <section class="governance-nav" aria-label="Board and committee spaces">
+    <section class="card governance-board"><h2>Board Member Space</h2><p>Bridge Kids International Board</p><button class="button primary" type="button" data-action="open-room" data-id="Board">Enter board space <span>→</span></button></section>
+    <section class="card governance-committees"><h2>Committees</h2><div class="governance-grid"><button class="module-link" type="button" data-action="open-room" data-id="Committee 1"><span>Committee 1</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 2"><span>Committee 2</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 3"><span>Committee 3</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 4"><span>Committee 4</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 5"><span>Committee 5</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 6"><span>Committee 6</span><span>›</span></button></div></section>
   </section>
   <div class="content-head"><div><h2 id="panelTitle">Noticeboard</h2><div class="context-line" id="contextLine">Bridge Kids International · Board</div></div><div class="toolbar"><span class="tag" id="viewTag">Demo data</span></div></div>
   <main class="panel" id="mainPanel" aria-live="polite"></main>
@@ -437,6 +442,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
   function render(){
     renderWorkspaceNavigation();
+    document.querySelectorAll('[data-action="open-room"]').forEach(b=>b.setAttribute("aria-current",["conversations","tasks"].includes(data.view)&&b.dataset.id===room()?"page":"false"));
     $('#topNotices').innerHTML=renderTopNotices();
     document.querySelectorAll('[data-org]').forEach(b=>{const active=b.dataset.org===data.org&&data.view!=='admin';b.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.view===data.view?'page':'false'));if(b.dataset.view==='admin')b.setAttribute('aria-pressed',String(data.view==='admin'));});
@@ -458,6 +464,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(b.dataset.org){editingNoticeId=null;editingNoticeDraft=null;data.org=b.dataset.org;data.view='noticeboard';save();render();return}
     if(b.dataset.view){if(b.dataset.view!=='noticeboard'){editingNoticeId=null;editingNoticeDraft=null}data.view=b.dataset.view;save();render();return}
     const a=b.dataset.action,which=b.dataset.id;
+    if(a==="open-room"){data.sharedRoom=COMMITTEE_SPACES.includes(which)?which:"";data.view="conversations";save();render();return}
     if(a==='settings-tab'){settingsTab=which;render();return}
     if(a==='reset'){if(firebaseStatus.user){toast('Sign out of Firebase before resetting the local demo');return}if(confirm('Reset the demo on this browser and restore sample content?')){Object.values(SOCIAL_URLS).forEach(URL.revokeObjectURL);Object.keys(SOCIAL_URLS).forEach(k=>delete SOCIAL_URLS[k]);Object.keys(SOCIAL_FILES).forEach(k=>delete SOCIAL_FILES[k]);data=starter();calendarFilter='all';editingNoticeId=null;editingNoticeDraft=null;recentlyPostedNoticeId=null;save();render();toast('Demo reset')}return}
     if(a==='edit-notice'){
