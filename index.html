@@ -168,6 +168,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .spine .team-title{border-top:1px solid #666;padding-top:9px;margin-top:3px}.spine .team-link{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:6px 10px;text-align:left;gap:10px}.spine .team-link span{font-size:12px;color:inherit}@media(max-width:800px){.spine .team-link{grid-column:auto;min-height:36px}.spine .team-title{grid-column:1/-1}.spine .team-link:last-child{grid-column:span 2}}
 .task-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}.task-filters select{width:100%;min-width:0}.task-filters .field{min-width:0}@media(max-width:560px){.task-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-filters .field:first-child{grid-column:1/-1}}
 .task .comment-actions .mini,.task [data-form="task-comment"] .mini{border-radius:999px;background:#000;color:#fff;border:1px solid #fff;box-shadow:0 3px 0 #777,0 4px 0 2px #000,0 4px 0 3px #777;margin-bottom:5px;font-weight:800}.task .task-actions .mini{width:34px;height:28px;font-size:18px;line-height:1}.task .task-actions{gap:10px}.task .comment-actions .mini:active,.task [data-form="task-comment"] .mini:active{transform:translateY(3px);box-shadow:0 0 0 2px #000,0 0 0 3px #777;background:#fff;color:#000}@media(hover:hover){.task .comment-actions .mini:hover,.task [data-form="task-comment"] .mini:hover{background:#fff;color:#000}}@media(pointer:coarse){.task .task-actions .mini{width:44px;height:44px}}
+.spine .my-view-link{font-weight:800;border-color:#fff;margin-bottom:4px}.my-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.my-view-card{display:grid;gap:12px;align-content:start;margin:0}.my-view-card h3,.my-view-card p{margin:0}.my-count{font-size:30px}.my-detail{display:grid;gap:4px;border-top:1px solid #444;padding-top:8px}.my-detail span{font-size:12px;color:#ccc}.my-view-card .module-link{display:block;text-align:left;padding:9px 12px;min-height:36px}@media(max-width:800px){.spine .my-view-link{grid-column:1/-1;display:flex;justify-content:center;min-height:36px}}@media(max-width:560px){.my-view-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -180,7 +181,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <section class="stage" aria-label="BKOP workspace navigation">
     <div class="focus-space" id="focusSpace" aria-live="polite"></div>
     <nav class="spine" aria-label="Shared spaces">
-      <h2 class="spine-title">Shared spaces</h2>
+      <button class="module-link my-view-link" type="button" data-view="myview"><span class="module-icon">◎</span><span>My View</span></button><h2 class="spine-title">Shared spaces</h2>
       <button class="module-link" type="button" data-view="noticeboard"><span class="module-icon">▤</span><span><span class="desktop-label">Post a notice</span><span class="mobile-label">Post</span></span></button>
       <button class="module-link" type="button" data-view="conversations"><span class="module-icon">☷</span><span><span class="desktop-label">Conversations</span><span class="mobile-label">Chat</span></span></button>
       <button class="module-link" type="button" data-view="tasks"><span class="module-icon">✓</span><span>Tasks</span></button>
@@ -243,7 +244,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function normalizeState(candidate){
     const base=Object.assign(starter(),candidate||{});
     base.org=Object.prototype.hasOwnProperty.call(ORGS,base.org)?base.org:'bki';
-    const views=['noticeboard','conversations','tasks','files','calendar','email','admin'];
+    const views=['myview','noticeboard','conversations','tasks','files','calendar','email','admin'];
     if(!views.includes(base.view))base.view='noticeboard';
     ['notices','messages','tasks','files','events','members','aliases','socialMedia'].forEach(k=>{if(!Array.isArray(base[k]))base[k]=[]});
     base.aliases=[...new Set([...KNOWN_ALIASES,...base.aliases])];
@@ -332,6 +333,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <form class="form-stack" data-form="message"><div class="field"><label for="messageBody">Write a message</label><textarea id="messageBody" name="body" required maxlength="1000" placeholder="Send a message to ${esc(r)}"></textarea></div><button class="button primary" type="submit">Send message</button></form>`;
   }
   let taskAllSpaces=false,taskAssignment="all",taskStatus="open";
+  function renderMyView(){
+    const u=firebaseStatus.user,keys=[u?.email,u?.displayName].filter(Boolean).map(v=>v.trim().toLowerCase());
+    const mine=u?data.tasks.filter(t=>!t.done&&keys.includes(String(t.assigned||'').trim().toLowerCase())):[],by=u?data.tasks.filter(t=>!t.done&&t.assignedBy===u.uid):[];
+    const now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+    const events=data.events.filter(e=>e.date>=today&&(firebaseOrgKeys===null||firebaseOrgKeys.includes(e.org))).sort((a,b)=>a.date.localeCompare(b.date));
+    const taskRows=items=>items.slice(0,5).map(t=>'<div class="my-detail"><strong>'+esc(t.title)+'</strong><span>'+esc(t.room)+(t.due?' · '+esc(t.due):'')+'</span></div>').join('');
+    return '<div class="my-view-grid">'+
+    '<section class="card my-view-card"><h3>Assigned to me</h3><strong class="my-count">'+(u?mine.length:'—')+'</strong>'+taskRows(mine)+'<button class="module-link" data-action="my-tasks" data-id="me">View tasks →</button></section>'+
+    '<section class="card my-view-card"><h3>Assigned by me</h3><strong class="my-count">'+(u?by.length:'—')+'</strong>'+taskRows(by)+'<button class="module-link" data-action="my-tasks" data-id="byme">View tasks →</button></section>'+
+    '<section class="card my-view-card"><h3>Upcoming · Shared calendar</h3>'+ (events.slice(0,4).map(e=>'<div class="my-detail"><strong>'+esc(e.title)+'</strong><span>'+esc(e.date)+'</span></div>').join('')||'<p>No upcoming events.</p>')+'<button class="module-link" data-view="calendar">Open calendar →</button></section>'+
+    '<section class="card my-view-card"><h3>My committees</h3><p>Membership setup pending</p><h3>My notices</h3><p>Personal notice routing pending</p></section></div>'+(!u?'<p class="small">Sign in to see your personal tasks.</p>':'');
+  }
   function renderTasks(){
     const r=room(),scope=roomScope(r),user=firebaseStatus.user,identities=[user?.email,user?.displayName].filter(Boolean).map(v=>v.trim().toLowerCase()),items=data.tasks.filter(t=>(taskAllSpaces||t.room===r)&&(t.org==='shared'||Object.prototype.hasOwnProperty.call(ORGS,t.org))&&(taskStatus==='all'||(taskStatus==='done'?t.done:!t.done))&&(taskAssignment==='all'||(taskAssignment==='me'?identities.includes(String(t.assigned||'').trim().toLowerCase()):!!user&&t.assignedBy===user.uid))).sort((a,b)=>Number(a.done)-Number(b.done)||b.id.localeCompare(a.id));
     return `
@@ -385,7 +398,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     authPanel.innerHTML='<form class="form-stack" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary" type="submit">Sign in</button><button class="button" type="button" data-action="firebase-google">Sign in with Google</button></div></form>';
   }
   let firebaseOrgKeys=null;
-  window.addEventListener('bkop-firebase-status',e=>updateFirebaseUI(e.detail));
+  window.addEventListener('bkop-firebase-status',e=>{updateFirebaseUI(e.detail);if(data.view==='myview')render()});
   window.addEventListener('bkop-firebase-memberships',e=>{
     const keys=e.detail&&e.detail.orgKeys;
     firebaseOrgKeys=Array.isArray(keys)?keys:null;
@@ -453,11 +466,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     $('#topNotices').innerHTML=renderTopNotices();
     document.querySelectorAll('[data-org]').forEach(b=>{const active=b.dataset.org===data.org&&data.view!=='admin';b.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.view===data.view?'page':'false'));if(b.dataset.view==='admin')b.setAttribute('aria-pressed',String(data.view==='admin'));});
-    const titleMap={noticeboard:'Post a notice',conversations:'Conversations',tasks:'Tasks',files:'Shared Files',calendar:'Calendar',email:'Email & Media',admin:'Settings'};
+    const titleMap={myview:'My View',noticeboard:'Post a notice',conversations:'Conversations',tasks:'Tasks',files:'Shared Files',calendar:'Calendar',email:'Email & Media',admin:'Settings'};
     $('#panelTitle').textContent=titleMap[data.view]||'Noticeboard';
-    $('#contextLine').textContent=data.view==='admin'?'':data.view==='conversations'||data.view==='tasks'?(room()==='Board'?'Bridge Kids International Board':room()):orgName();
+    $('#contextLine').textContent=data.view==='myview'?(firebaseStatus.user?.displayName||firebaseStatus.user?.email||'Personal workspace'):data.view==='admin'?'':data.view==='conversations'||data.view==='tasks'?(room()==='Board'?'Bridge Kids International Board':room()):orgName();
     $('#viewTag').textContent=data.view==='admin'?'':'Demo data';$('#viewTag').hidden=data.view==='admin';
-    const renderers={noticeboard:renderNotices,conversations:renderConversations,tasks:renderTasks,files:renderFiles,calendar:renderCalendar,email:renderEmail,admin:renderAdmin};
+    const renderers={myview:renderMyView,noticeboard:renderNotices,conversations:renderConversations,tasks:renderTasks,files:renderFiles,calendar:renderCalendar,email:renderEmail,admin:renderAdmin};
     $('#mainPanel').classList.toggle('notice-layout',data.view==='noticeboard');
     $('#mainPanel').innerHTML=(renderers[data.view]||renderNotices)();
     if(data.view==='email')enhanceEmailView();
@@ -471,6 +484,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(b.dataset.org){editingNoticeId=null;editingNoticeDraft=null;data.org=b.dataset.org;data.view='noticeboard';save();render();return}
     if(b.dataset.view){if(b.dataset.view!=='noticeboard'){editingNoticeId=null;editingNoticeDraft=null}data.view=b.dataset.view;save();render();return}
     const a=b.dataset.action,which=b.dataset.id;
+    if(a==="my-tasks"){taskAllSpaces=true;taskAssignment=which;taskStatus="open";data.view="tasks";save();render();return}
     if(a==="open-committees"){taskAllSpaces=false;data.view="conversations";if(!COMMITTEE_SPACES.includes(data.sharedRoom))data.sharedRoom=COMMITTEE_SPACES[0];save();render();return}
     if(a==="open-room"){taskAllSpaces=false;data.sharedRoom=COMMITTEE_SPACES.includes(which)?which:"";data.view="conversations";save();render();return}
     if(a==='settings-tab'){settingsTab=which;render();return}
