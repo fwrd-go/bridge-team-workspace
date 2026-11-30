@@ -169,6 +169,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .task-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}.task-filters select{width:100%;min-width:0}.task-filters .field{min-width:0}@media(max-width:560px){.task-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.task-filters .field:first-child{grid-column:1/-1}}
 .task .comment-actions .mini,.task [data-form="task-comment"] .mini{border-radius:999px;background:#000;color:#fff;border:1px solid #fff;box-shadow:0 3px 0 #777,0 4px 0 2px #000,0 4px 0 3px #777;margin-bottom:5px;font-weight:800}.task .task-actions .mini{width:34px;height:28px;font-size:18px;line-height:1}.task .task-actions{gap:10px}.task .comment-actions .mini:active,.task [data-form="task-comment"] .mini:active{transform:translateY(3px);box-shadow:0 0 0 2px #000,0 0 0 3px #777;background:#fff;color:#000}@media(hover:hover){.task .comment-actions .mini:hover,.task [data-form="task-comment"] .mini:hover{background:#fff;color:#000}}@media(pointer:coarse){.task .task-actions .mini{width:44px;height:44px}}
 .spine .my-view-link{font-weight:800;border-color:#fff;margin-bottom:4px}.my-view-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.my-view-card{display:grid;gap:12px;align-content:start;margin:0}.my-view-card h3,.my-view-card p{margin:0}.my-count{font-size:30px}.my-detail{display:grid;gap:4px;border-top:1px solid #444;padding-top:8px}.my-detail span{font-size:12px;color:#ccc}.my-view-card .module-link{display:block;text-align:left;padding:9px 12px;min-height:36px}@media(max-width:800px){.spine .my-view-link{grid-column:1/-1;display:flex;justify-content:center;min-height:36px}}@media(max-width:560px){.my-view-grid{grid-template-columns:1fr}}
+#focusSpace{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}#focusSpace .my-view-link{display:flex;align-items:center;justify-content:center;gap:8px;width:max-content;min-height:34px;padding:5px 14px;border:1px solid #fff;border-radius:999px;font-weight:800;background:#000;color:#fff}#focusSpace .my-view-link[aria-current=page]{background:#fff;color:#000}#focusSpace .my-view-link .module-icon{width:auto;height:auto;border:0;background:transparent;color:inherit}.stage{margin-block:12px;row-gap:10px}.stage>.spine{padding:7px;gap:4px}.stage>.spine .spine-title{margin:0 0 3px;font-size:11px}.stage>.spine .team-title{padding-top:5px}.stage>.spine .module-link{min-height:32px;padding-block:3px;gap:7px}.stage>.spine .module-icon{width:23px;height:23px}.content-head{margin-top:12px;scroll-margin-top:12px}@media(min-width:801px){.stage .hero-org{width:min(100%,180px);padding:15px;gap:6px}.stage .hero-caption{display:none}.stage .switch-space{width:68px;height:68px;min-height:0}.stage .switch-space[data-org=bki]{width:84px;height:84px}.stage .switch-list{gap:8px}}@media(max-width:800px){#focusSpace{gap:7px}.stage>.spine .module-link{min-height:44px;gap:3px}.stage>.spine{gap:5px}#focusSpace .my-view-link{min-height:44px}}
 </style>
 </head>
 <body>
@@ -181,7 +182,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <section class="stage" aria-label="BKOP workspace navigation">
     <div class="focus-space" id="focusSpace" aria-live="polite"></div>
     <nav class="spine" aria-label="Shared spaces">
-      <button class="module-link my-view-link" type="button" data-view="myview"><span class="module-icon">◎</span><span>My View</span></button><h2 class="spine-title">Shared spaces</h2>
+      <h2 class="spine-title">Shared spaces</h2>
       <button class="module-link" type="button" data-view="noticeboard"><span class="module-icon">▤</span><span><span class="desktop-label">Post a notice</span><span class="mobile-label">Post</span></span></button>
       <button class="module-link" type="button" data-view="conversations"><span class="module-icon">☷</span><span><span class="desktop-label">Conversations</span><span class="mobile-label">Chat</span></span></button>
       <button class="module-link" type="button" data-view="tasks"><span class="module-icon">✓</span><span>Tasks</span></button>
@@ -456,7 +457,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       : `<div class="hero-org" role="group" aria-label="${esc(orgName())} selected"><span class="hero-mark">${ORG_MARKS[data.org]||'BK'}</span><span class="hero-name">${esc(orgName())}</span><span class="hero-caption">Current workspace</span></div>`;
     const orgOptions=Object.entries(ORGS).filter(([key])=>(firebaseOrgKeys===null||firebaseOrgKeys.includes(key))&&(adminActive||key!==data.org)).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="false"><span class="switch-mark">${ORG_MARKS[key]}</span><span class="switch-name">${esc(label)}</span></button>`).join('');
     const adminOption=adminActive?'':`<button class="switch-space admin" type="button" data-view="admin" aria-label="Open Settings" aria-pressed="false"><span class="switch-mark">⚙</span><span class="switch-name">Settings</span></button>`;
-    $('#focusSpace').innerHTML=active;
+    $('#focusSpace').innerHTML=active+'<button class="module-link my-view-link" type="button" data-view="myview"><span class="module-icon">◎</span><span>My View</span></button>';
     $('#otherSpaces').innerHTML=`<div class="switch-title">${adminActive?'Organizations':'Switch space'}</div><div class="mobile-workspace-name">${esc(adminActive?'Settings':orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
   }
   function render(){
@@ -482,11 +483,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   document.addEventListener('click',async e=>{
     const b=e.target.closest('button,[data-action]');if(!b)return;
     if(b.dataset.org){editingNoticeId=null;editingNoticeDraft=null;data.org=b.dataset.org;data.view='noticeboard';save();render();return}
-    if(b.dataset.view){if(b.dataset.view!=='noticeboard'){editingNoticeId=null;editingNoticeDraft=null}data.view=b.dataset.view;save();render();return}
+    function revealWorkspace(){requestAnimationFrame(()=>{const h=document.querySelector('.content-head');if(h&&h.getBoundingClientRect().top>window.innerHeight*0.48)h.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'})})}
+    if(b.dataset.view){if(b.dataset.view!=='noticeboard'){editingNoticeId=null;editingNoticeDraft=null}data.view=b.dataset.view;save();render();revealWorkspace();return}
     const a=b.dataset.action,which=b.dataset.id;
     if(a==="my-tasks"){taskAllSpaces=true;taskAssignment=which;taskStatus="open";data.view="tasks";save();render();return}
-    if(a==="open-committees"){taskAllSpaces=false;data.view="conversations";if(!COMMITTEE_SPACES.includes(data.sharedRoom))data.sharedRoom=COMMITTEE_SPACES[0];save();render();return}
-    if(a==="open-room"){taskAllSpaces=false;data.sharedRoom=COMMITTEE_SPACES.includes(which)?which:"";data.view="conversations";save();render();return}
+    if(a==="open-committees"){taskAllSpaces=false;data.view="conversations";if(!COMMITTEE_SPACES.includes(data.sharedRoom))data.sharedRoom=COMMITTEE_SPACES[0];save();render();revealWorkspace();return}
+    if(a==="open-room"){taskAllSpaces=false;data.sharedRoom=COMMITTEE_SPACES.includes(which)?which:"";data.view="conversations";save();render();revealWorkspace();return}
     if(a==='settings-tab'){settingsTab=which;render();return}
     if(a==='reset'){if(firebaseStatus.user){toast('Sign out of Firebase before resetting the local demo');return}if(confirm('Reset the demo on this browser and restore sample content?')){Object.values(SOCIAL_URLS).forEach(URL.revokeObjectURL);Object.keys(SOCIAL_URLS).forEach(k=>delete SOCIAL_URLS[k]);Object.keys(SOCIAL_FILES).forEach(k=>delete SOCIAL_FILES[k]);data=starter();calendarFilter='all';editingNoticeId=null;editingNoticeDraft=null;recentlyPostedNoticeId=null;save();render();toast('Demo reset')}return}
     if(a==='edit-notice'){
