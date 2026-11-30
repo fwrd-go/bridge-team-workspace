@@ -165,6 +165,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .other-spaces{align-items:center;justify-content:center}.switch-list{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}.switch-space{width:88px;height:88px;min-height:88px;aspect-ratio:1;border-radius:50%;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:2px solid #fff;flex:none}.switch-space .switch-mark{width:30px;height:30px;flex:none}.switch-space .switch-name{font-size:10px;line-height:1.12;max-width:72px;overflow-wrap:anywhere}.switch-title{text-align:center}.governance-nav .card{background:#050505}.governance-board,.governance-committees{border-color:#555}@media(max-width:640px){.switch-list{gap:7px}.switch-space{width:64px;height:64px;min-height:64px;padding:4px;gap:2px}.switch-space .switch-mark{width:23px;height:23px}.switch-space .switch-name{font-size:8px;max-width:54px}.other-spaces{align-items:center}.mobile-workspace-name{text-align:center}}
 .switch-space[data-org="bki"]{width:98px;height:98px;min-height:98px;padding:10px}.switch-space[data-org="bki"] .switch-name{max-width:78px;overflow-wrap:normal;line-height:1.15}@media(max-width:640px){.switch-space[data-org="bki"]{width:76px;height:76px;min-height:76px;padding:6px}.switch-space[data-org="bki"] .switch-name{max-width:62px}}
 @media(min-width:801px){.stage{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);align-items:center;column-gap:24px}.stage>.spine{width:max-content;max-width:100%;justify-self:center;grid-template-columns:1fr}.stage>.spine .module-link{width:100%;grid-template-columns:auto 1fr;white-space:nowrap;padding-inline:12px}.stage>.spine .spine-title{min-width:0}.stage>.other-spaces{justify-self:center;width:100%}}
+.spine .team-title{border-top:1px solid #666;padding-top:9px;margin-top:3px}.spine .team-link{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:6px 10px;text-align:left;gap:10px}.spine .team-link span{font-size:12px;color:inherit}@media(max-width:800px){.spine .team-link{grid-column:auto;min-height:36px}.spine .team-title{grid-column:1/-1}.spine .team-link:last-child{grid-column:span 2}}
 </style>
 </head>
 <body>
@@ -184,12 +185,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       <button class="module-link" type="button" data-view="files"><span class="module-icon">▰</span><span><span class="desktop-label">Shared Files</span><span class="mobile-label">Files</span></span></button>
       <button class="module-link" type="button" data-view="calendar"><span class="module-icon">▦</span><span>Calendar</span></button>
       <button class="module-link" type="button" data-view="email"><span class="module-icon">✉</span><span><span class="desktop-label">Email &amp; Media</span><span class="mobile-label">Email &amp; Media</span></span></button>
+      <h2 class="spine-title team-title">Team</h2>
+      <button class="module-link team-link" type="button" data-action="open-room" data-id="Board"><span>Board Members</span><span>›</span></button>
+      <button class="module-link team-link" type="button" data-action="open-committees"><span>Committees</span><span>›</span></button>
     </nav>
     <aside class="other-spaces" id="otherSpaces" aria-label="Other workspaces"></aside>
-  </section>
-  <section class="governance-nav" aria-label="Board and committee spaces">
-    <section class="card governance-board"><h2>Board Member Space</h2><p>Bridge Kids International Board</p><button class="button primary" type="button" data-action="open-room" data-id="Board">Enter board space <span>→</span></button></section>
-    <section class="card governance-committees"><h2>Committees</h2><div class="governance-grid"><button class="module-link" type="button" data-action="open-room" data-id="Committee 1"><span>Committee 1</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 2"><span>Committee 2</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 3"><span>Committee 3</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 4"><span>Committee 4</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 5"><span>Committee 5</span><span>›</span></button><button class="module-link" type="button" data-action="open-room" data-id="Committee 6"><span>Committee 6</span><span>›</span></button></div></section>
   </section>
   <div class="content-head"><div><h2 id="panelTitle">Noticeboard</h2><div class="context-line" id="contextLine">Bridge Kids International · Board</div></div><div class="toolbar"><span class="tag" id="viewTag">Demo data</span></div></div>
   <main class="panel" id="mainPanel" aria-live="polite"></main>
@@ -445,6 +445,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   }
   function render(){
     renderWorkspaceNavigation();
+    document.querySelector('[data-action="open-committees"]').setAttribute("aria-current",["conversations","tasks"].includes(data.view)&&COMMITTEE_SPACES.includes(room())?"page":"false");
     document.querySelectorAll('[data-action="open-room"]').forEach(b=>b.setAttribute("aria-current",["conversations","tasks"].includes(data.view)&&b.dataset.id===room()?"page":"false"));
     $('#topNotices').innerHTML=renderTopNotices();
     document.querySelectorAll('[data-org]').forEach(b=>{const active=b.dataset.org===data.org&&data.view!=='admin';b.setAttribute('aria-pressed',String(active));});
@@ -467,6 +468,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(b.dataset.org){editingNoticeId=null;editingNoticeDraft=null;data.org=b.dataset.org;data.view='noticeboard';save();render();return}
     if(b.dataset.view){if(b.dataset.view!=='noticeboard'){editingNoticeId=null;editingNoticeDraft=null}data.view=b.dataset.view;save();render();return}
     const a=b.dataset.action,which=b.dataset.id;
+    if(a==="open-committees"){data.view="conversations";if(!COMMITTEE_SPACES.includes(data.sharedRoom))data.sharedRoom=COMMITTEE_SPACES[0];save();render();return}
     if(a==="open-room"){data.sharedRoom=COMMITTEE_SPACES.includes(which)?which:"";data.view="conversations";save();render();return}
     if(a==='settings-tab'){settingsTab=which;render();return}
     if(a==='reset'){if(firebaseStatus.user){toast('Sign out of Firebase before resetting the local demo');return}if(confirm('Reset the demo on this browser and restore sample content?')){Object.values(SOCIAL_URLS).forEach(URL.revokeObjectURL);Object.keys(SOCIAL_URLS).forEach(k=>delete SOCIAL_URLS[k]);Object.keys(SOCIAL_FILES).forEach(k=>delete SOCIAL_FILES[k]);data=starter();calendarFilter='all';editingNoticeId=null;editingNoticeDraft=null;recentlyPostedNoticeId=null;save();render();toast('Demo reset')}return}
