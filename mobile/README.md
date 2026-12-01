@@ -17,7 +17,7 @@ The app starts with its own local storage. Firebase-backed workspace records can
 
 ## Android private beta
 
-Use JDK 21 and install Android SDK Platform 36 and Build-Tools 36.0.0. Set `ANDROID_HOME` to the SDK directory. From this directory:
+Use JDK 21 and install Android SDK Platform 36 and Build-Tools 35.0.0. Set `ANDROID_HOME` to the SDK directory. From this directory:
 
 ```sh
 npm run build

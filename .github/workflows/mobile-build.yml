@@ -32,7 +32,7 @@ jobs:
         working-directory: mobile
       - run: npm run build && npx --no-install cap sync android
         working-directory: mobile
-      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - run: ./gradlew --no-daemon assembleDebug bundleRelease
         working-directory: mobile/android
 
