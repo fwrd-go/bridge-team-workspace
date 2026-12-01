@@ -192,6 +192,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .stage .other-spaces .switch-space,.stage .other-spaces .switch-space[data-org=bki]{width:46px;height:46px;min-height:46px;max-width:46px}
   .stage .other-spaces .switch-mark{font-size:16px}
 }
+/* Use the insets provided by the native WebView. */
+.native-app body {
+  padding: var(--safe-area-inset-top, env(safe-area-inset-top))
+    var(--safe-area-inset-right, env(safe-area-inset-right))
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom))
+    var(--safe-area-inset-left, env(safe-area-inset-left));
+}
 </style>
 </head>
 <body>
@@ -297,6 +304,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function optionsRooms(selected){return rooms().map(r=>`<option value="${esc(r)}" ${r===selected?'selected':''}>${esc(r)}</option>`).join('')}
   function fmt(d){if(!d)return '';const x=new Date(d);return isNaN(x)?'':x.toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
   function panelHeader(title,desc){return `<div class="card"><h3>${title}</h3><p class="muted small" style="margin:0">${desc}</p></div>`}
+  const nativeApp=document.documentElement.classList.contains('native-app');
+  function openExternal(url){
+    if(window.BKOPOpenExternal){
+      window.BKOPOpenExternal(url).catch(()=>toast('Could not open the link.'));
+      return;
+    }
+    window.open(url,'_blank','noopener');
+  }
   function safeHref(value){const raw=String(value||'').trim();if(!raw)return '';try{const url=new URL(raw);return url.protocol==='https:'||url.protocol==='http:'?url.href:''}catch(e){return ''}}
   function formatSize(bytes){return bytes<1024*1024?Math.max(1,Math.round(bytes/1024))+' KB':(bytes/1024/1024).toFixed(1)+' MB'}
   function addNoticeFiles(notice,files){
@@ -416,7 +431,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(!authPanel)return;
     if(!firebaseStatus.configured){authPanel.innerHTML='<p class="small muted">Firebase is loading. Sign-in will appear when the connection is ready.</p>';return}
     if(firebaseStatus.user){authPanel.innerHTML='<div class="card" style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><strong style="overflow-wrap:anywhere;min-width:0">Signed in as '+esc(firebaseStatus.user.email||'Firebase user')+'</strong><button class="button" type="button" data-action="firebase-signout" style="margin:0;flex-shrink:0">Sign out</button></div>';return}
-    authPanel.innerHTML='<form class="form-stack" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary" type="submit">Sign in</button><button class="button" type="button" data-action="firebase-google">Sign in with Google</button></div></form>';
+    authPanel.innerHTML='<form class="form-stack" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary" type="submit">Sign in</button>'+(nativeApp?'<span class="small muted">Use the email and password provided by your workspace administrator.</span>':'<button class="button" type="button" data-action="firebase-google">Sign in with Google</button>')+'</div></form>';
   }
   let firebaseOrgKeys=null;
   window.addEventListener('bkop-firebase-status',e=>{updateFirebaseUI(e.detail);if(data.view==='myview')render()});
@@ -588,7 +603,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(kind==='event'){data.events.push({id:id(),org:data.org,title:f.get('title').trim(),date:f.get('date'),time:f.get('time'),where:f.get('where').trim()});commit();toast('Event added');return}
     if(kind==='alias'){const a=f.get('alias').trim();if(a&&!data.aliases.includes(a))data.aliases.push(a);commit();toast('Alias added to demo list');return}
     if(kind==='inbox'){data.inbox=f.get('inbox').trim();commit();toast('Inbox saved in demo');return}
-    if(kind==='email-draft'){const params=new URLSearchParams({view:'cm',fs:'1',to:f.get('to')||'',su:f.get('subject')||'',body:f.get('body')||''});window.open('https://mail.google.com/mail/?'+params.toString(),'_blank','noopener');return}
+    if(kind==='email-draft'){const params=new URLSearchParams({view:'cm',fs:'1',to:f.get('to')||'',su:f.get('subject')||'',body:f.get('body')||''});openExternal('https://mail.google.com/mail/?'+params.toString());return}
     if(kind==='social'){
       data.socialDraft=f.get('caption').trim();save();
       const action=e.submitter&&e.submitter.value;
@@ -605,14 +620,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       }
       if(action==='copy'){try{await navigator.clipboard.writeText(data.socialDraft);toast('Caption copied')}catch(err){toast('Copy is unavailable here; select the caption text')}render();return}
       render();
-      if(action==='facebook'){window.open('https://www.facebook.com/','_blank','noopener');if(selectedFiles.length)toast('Attach the selected photo or PDF in Facebook before posting')}
-      if(action==='instagram'){window.open('https://www.instagram.com/','_blank','noopener');if(selectedFiles.length)toast('Attach the selected photo in Instagram before posting')}
+      if(action==='facebook'){openExternal('https://www.facebook.com/');if(selectedFiles.length)toast('Attach the selected photo or PDF in Facebook before posting')}
+      if(action==='instagram'){openExternal('https://www.instagram.com/');if(selectedFiles.length)toast('Attach the selected photo in Instagram before posting')}
       return;
     }
     if(kind==='member'){const orgs=f.getAll('org');if(!orgs.length){toast('Select at least one organization');return}data.members.push({id:id(),name:f.get('name').trim(),email:f.get('email').trim(),org:orgs[0],orgs,committees:f.getAll('committee'),role:f.get('role')});commit();toast('Access request recorded');return}
   });
   render();
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if(!nativeApp&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }());
 </script>
 <script type="module" src="./firebase-sync.js?v=cb70f6"></script>

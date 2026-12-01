@@ -1,0 +1,17 @@
+{
+  "appId": "org.bridgekids.workspace",
+  "appName": "Bridge Team Workspace",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#050505"
+  },
+  "ios": {
+    "backgroundColor": "#050505"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

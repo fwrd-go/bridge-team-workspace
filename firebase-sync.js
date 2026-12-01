@@ -77,13 +77,16 @@ function explain(error) {
     return 'Firestore could not open the workspace path. Check that the Firestore database exists and publish the updated firestore.rules file.';
   }
   if (code.includes('auth/invalid-credential') || code.includes('auth/wrong-password') || code.includes('auth/user-not-found')) {
-    return 'That Firebase account could not sign in. Check the email/password or use Google sign-in with an invited account.';
+    return window.BKOPMobileFirebase
+      ? 'That Firebase account could not sign in. Check your email and password with your workspace administrator.'
+      : 'That Firebase account could not sign in. Check the email/password or use Google sign-in with an invited account.';
   }
   return 'Firebase error' + (code ? ' (' + code + ')' : '') + ': ' + ((error && error.message) || 'try again');
 }
 
 async function loadSdk() {
   if (sdk) return sdk;
+  if (window.BKOPMobileFirebase) return (sdk = window.BKOPMobileFirebase);
   const root = 'https://www.gstatic.com/firebasejs/' + FIREBASE_VERSION;
   const loaded = await Promise.all([
     import(root + '/firebase-app.js'),
