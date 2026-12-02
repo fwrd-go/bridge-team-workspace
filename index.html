@@ -298,6 +298,10 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 .when-tools .module-link[aria-current=page],.when-tools .module-link[aria-current=page]>span:last-child{color:#fff}
 @media(max-width:800px){.what-tools .module-link>span:last-child{font-size:9px}}
 @media(max-width:520px){.what-tools .module-link>span:last-child{font-size:8px}}
+/* Yellow route cue for first sign-in and workspace switching. */
+.auth-quick-action.is-start{background:#ffed00;color:#050505;border-color:#ffed00;box-shadow:0 0 0 3px #ffed00,0 3px 0 #8b8200;font-weight:900}
+.auth-quick-action.is-start:hover{background:#050505;color:#ffed00;border-color:#ffed00;box-shadow:0 0 0 3px #ffed00,0 3px 0 #8b8200}
+.where-guidance{justify-self:center;margin:-1px 0 3px;padding:4px 8px;border-radius:999px;background:#ffed00;color:#050505;font-size:8px;font-weight:900;letter-spacing:.04em;text-align:center;line-height:1}
 </style>
 </head>
 <body>
@@ -544,7 +548,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
   function updateDriveControls(){document.querySelectorAll('.drive-connect-slot').forEach(slot=>{slot.innerHTML=driveConnectionControl()})}
   function updateFirebaseUI(status){
     firebaseStatus=status||firebaseStatus;
-    const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Sign in to BKOP');}
+    const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.classList.toggle('is-start',!firebaseStatus.user);authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Start here: sign in to BKOP');}
     const statusEl=$('#firebaseStatus'),authPanel=$('#firebaseAuthPanel');
     if(statusEl){statusEl.textContent=firebaseStatus.state==='connected'?'Connected':firebaseStatus.state==='connecting'?'Connecting…':'Not connected';statusEl.title=firebaseStatus.message||'';statusEl.dataset.state=firebaseStatus.state||'local'}
     if(!authPanel)return;
@@ -620,7 +624,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
       <button class="module-link team-link who-choice" type="button" data-view="myview"><span>Me</span></button>
       <button class="module-link team-link who-choice" type="button" data-action="open-room" data-id="Board"><span>Board Members</span></button>
       <button class="module-link team-link who-choice" type="button" data-action="open-committees"><span>Committees</span></button></div>`;
-    $('#otherSpaces').innerHTML=`<div class="switch-title">Where?</div><div class="mobile-workspace-name">${adminActive?'':esc(orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
+    $('#otherSpaces').innerHTML=`<div class="switch-title">Where?</div>${firebaseStatus.user?'<div class="where-guidance">Choose a workspace</div>':''}<div class="mobile-workspace-name">${adminActive?'':esc(orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
   }
   function render(){
     const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Sign in to BKOP');}
