@@ -226,6 +226,37 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 #focusSpace .focus-team{width:min(100%,148px)}
 @media(max-width:520px){#focusSpace .focus-team{max-width:140px}.stage .spine .module-link[data-view=email]{min-height:58px;padding:6px 4px;gap:5px}.module-link[data-view=email] .module-icon{margin-bottom:2px}}
+/* Four-W navigation and a defined action area. */
+.focus-team{display:grid;justify-items:center;align-content:center;gap:6px;width:min(100%,150px)}
+.focus-team .team-title{display:block;text-align:center;border:0;padding:0;margin:0 0 1px;font-size:10px;letter-spacing:.16em;color:#fff}
+.focus-team .who-choice{display:flex;align-items:center;justify-content:center;width:100%;min-height:34px;padding:6px 10px;border-radius:999px;background:#fff;color:#050505;border:1px solid #fff;box-shadow:0 2px 0 #777;font-size:11px;font-weight:800;text-align:center}
+.focus-team .who-choice:hover{background:#050505;color:#fff;border-color:#fff;transform:translateY(-1px)}
+.focus-team .who-choice[aria-current=page]{background:#050505;color:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #050505}
+nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;padding:8px}
+.shared-question{display:grid;gap:6px;min-width:0}
+.shared-question .spine-title{display:block!important;text-align:center;font-size:10px;letter-spacing:.17em;color:#fff;margin:0}
+.what-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.when-tools{display:flex;justify-content:center}
+.when-tools .module-link{width:min(100%,130px)}
+.shared-question .module-link{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:64px;padding:7px 4px;text-align:center;border-radius:12px}
+.shared-question .module-link>span:last-child{display:block;max-width:100%;font-size:10px;line-height:1.12;text-wrap:balance;overflow-wrap:anywhere}
+.module-icon{flex:0 0 auto;display:grid;place-items:center;line-height:0}
+.nav-icon-svg{display:block;width:18px;height:18px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.shared-question .module-icon{width:32px;height:32px}
+.shared-question .module-link[data-view=email] .module-icon{width:32px;height:32px}
+.shared-question .module-link[data-view=email] .nav-icon-svg{width:16px;height:16px}
+.shared-question .module-link[data-view=calendar] .nav-icon-svg{width:17px;height:17px}
+.content-head{padding:10px 13px;border:1px solid #fff;border-radius:13px;background:#080808;box-shadow:0 3px 0 #777,0 4px 0 #fff;margin-bottom:14px}
+.content-head h2{display:inline-flex;align-items:center;padding:7px 11px;margin:0 0 4px;border-radius:8px;background:#fff;color:#050505;font-size:21px;line-height:1.15}
+.context-line{color:#f2f2f2;font-size:12px;font-weight:650}
+#viewTag{background:#fff;color:#050505;border-color:#fff;font-weight:800}
+#mainPanel{background:#080808;border:2px solid #fff;box-shadow:0 4px 0 #777,0 6px 0 #fff;border-radius:16px}
+#mainPanel .card{background:#101010;border-color:#777}
+#mainPanel .item{background:#090909;border-color:#777}
+#mainPanel .field label,#mainPanel .label{color:#fff}
+#mainPanel .field input,#mainPanel .field textarea,#mainPanel .field select{border:1px solid #fff;background:#050505;color:#fff}
+@media(max-width:800px){.focus-team{width:100%;max-width:148px}.focus-team .who-choice{min-height:38px}nav.spine{gap:9px;padding:6px}.what-tools{gap:5px}.shared-question .module-link{min-height:58px}.shared-question .module-link>span:last-child{font-size:9px}.shared-question .module-icon{width:29px;height:29px}.nav-icon-svg{width:16px;height:16px}.shared-question .module-link[data-view=email] .nav-icon-svg{width:15px;height:15px}.content-head{padding:9px 10px}.content-head h2{font-size:19px}#mainPanel{padding:12px}}
+@media(max-width:520px){.focus-team{max-width:140px}nav.spine{gap:8px}.what-tools{grid-template-columns:repeat(3,minmax(0,1fr))}.shared-question .module-link{min-height:56px;gap:4px;padding:6px 2px}.shared-question .module-link>span:last-child{font-size:8px;line-height:1.05}.shared-question .module-icon{width:26px;height:26px}.nav-icon-svg{width:15px;height:15px}.shared-question .module-link[data-view=email] .nav-icon-svg{width:14px;height:14px}.content-head{margin-top:10px}#mainPanel{border-width:2px;box-shadow:0 3px 0 #777,0 5px 0 #fff}}
 </style>
 </head>
 <body>
@@ -237,15 +268,21 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   <section class="top-notice-board" id="topNotices" aria-live="polite" aria-label="Board notices"></section>
   <section class="stage" aria-label="BKOP workspace navigation">
     <div class="focus-space" id="focusSpace" aria-live="polite"></div>
-    <nav class="spine" aria-label="Shared spaces">
-      <h2 class="spine-title">What?</h2>
-      <button class="module-link" type="button" data-view="noticeboard"><span class="module-icon">▤</span><span><span class="desktop-label">Post a Notice</span><span class="mobile-label">Post</span></span></button>
-      <button class="module-link" type="button" data-view="conversations"><span class="module-icon">☷</span><span><span class="desktop-label">Conversations</span><span class="mobile-label">Chat</span></span></button>
-      <button class="module-link" type="button" data-view="tasks"><span class="module-icon">✓</span><span>Tasks</span></button>
-      <button class="module-link" type="button" data-view="files"><span class="module-icon">▰</span><span><span class="desktop-label">Shared Files</span><span class="mobile-label">Files</span></span></button>
-      <button class="module-link" type="button" data-view="calendar"><span class="module-icon">▦</span><span>Calendar</span></button>
-      <button class="module-link" type="button" data-view="email"><span class="module-icon">✉</span><span><span class="desktop-label">Email &amp; Media</span><span class="mobile-label">Email<br>&amp; Media</span></span></button>
-      
+    <nav class="spine" aria-label="What and when">
+      <section class="shared-question what-question" aria-labelledby="whatTitle">
+        <h2 class="spine-title" id="whatTitle">What?</h2>
+        <div class="what-tools">
+          <button class="module-link" type="button" data-view="noticeboard" aria-label="Post a Notice"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3z"/><path d="M14 3v5h5M9 12h6M9 16h4"/><path d="m14.5 17.5 4-4 2 2-4 4-2.5.5z"/></svg></span><span><span class="desktop-label">Post a Notice</span><span class="mobile-label">Post</span></span></button>
+          <button class="module-link" type="button" data-view="conversations"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h10A2.5 2.5 0 0 1 20 5.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h0A2.5 2.5 0 0 1 5 12.5z"/><path d="M9 8h7M9 11h5"/></svg></span><span><span class="desktop-label">Conversations</span><span class="mobile-label">Chat</span></span></button>
+          <button class="module-link" type="button" data-view="tasks"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>Tasks</span></button>
+          <button class="module-link" type="button" data-view="files"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h5l2 2h7a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M4 10h16"/></svg></span><span><span class="desktop-label">Shared Files</span><span class="mobile-label">Files</span></span></button>
+          <button class="module-link" type="button" data-view="email" aria-label="Email and Media"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span><span><span class="desktop-label">Email &amp; Media</span><span class="mobile-label">Email<br>&amp; Media</span></span></button>
+        </div>
+      </section>
+      <section class="shared-question when-question" aria-labelledby="whenTitle">
+        <h2 class="spine-title" id="whenTitle">When?</h2>
+        <div class="when-tools"><button class="module-link" type="button" data-view="calendar"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 9.5h16M8 13h2M14 13h2M8 16.5h2M14 16.5h2"/></svg></span><span>Calendar</span></button></div>
+      </section>
     </nav>
     <aside class="other-spaces" id="otherSpaces" aria-label="Other workspaces"></aside>
   </section>
@@ -525,7 +562,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       : `<div class="hero-org" role="group" aria-label="${esc(orgName())} selected"><span class="hero-mark">${ORG_MARKS[data.org]||'BK'}</span><span class="hero-name">${esc(orgName())}</span><span class="hero-caption">Current workspace</span></div>`;
     const orgOptions=Object.entries(ORGS).filter(([key])=>(firebaseOrgKeys===null||firebaseOrgKeys.includes(key))&&(adminActive||key!==data.org)).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="false"><span class="switch-mark">${ORG_MARKS[key]}</span></button>`).join('');
     const adminOption=adminActive?'':`<button class="switch-space admin" type="button" data-view="admin" aria-label="Open Settings" aria-pressed="false"><span class="switch-mark">⚙</span></button>`;
-    $('#focusSpace').innerHTML=active+'<button class="module-link my-view-link" type="button" data-view="myview"><span class="module-icon">◎</span><span>My View</span></button>'+"<div class=\"focus-team\"><h2 class=\"spine-title team-title\">Who?</h2>\n      <button class=\"module-link team-link\" type=\"button\" data-action=\"open-room\" data-id=\"Board\"><span>Board Members</span></button>\n      <button class=\"module-link team-link\" type=\"button\" data-action=\"open-committees\"><span>Committees</span></button></div>";
+    $('#focusSpace').innerHTML=active+`<div class="focus-team"><h2 class="spine-title team-title">Who?</h2>
+      <button class="module-link team-link who-choice" type="button" data-view="myview"><span>Me</span></button>
+      <button class="module-link team-link who-choice" type="button" data-action="open-room" data-id="Board"><span>Board Members</span></button>
+      <button class="module-link team-link who-choice" type="button" data-action="open-committees"><span>Committees</span></button></div>`;
     $('#otherSpaces').innerHTML=`<div class="switch-title">Where?</div><div class="mobile-workspace-name">${adminActive?'':esc(orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
   }
   function render(){
@@ -536,7 +576,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     $('#topNotices').innerHTML=renderTopNotices();
     document.querySelectorAll('[data-org]').forEach(b=>{const active=b.dataset.org===data.org&&data.view!=='admin';b.setAttribute('aria-pressed',String(active));});
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-current',String(b.dataset.view===data.view?'page':'false'));if(b.dataset.view==='admin')b.setAttribute('aria-pressed',String(data.view==='admin'));});
-    const titleMap={myview:'My View',noticeboard:'Post a Notice',conversations:'Conversations',tasks:'Tasks',files:'Shared Files',calendar:'Calendar',email:'Email & Media',admin:'Settings'};
+    const titleMap={myview:'My Overview',noticeboard:'Post a Notice',conversations:'Conversations',tasks:'Tasks',files:'Shared Files',calendar:'Calendar',email:'Email & Media',admin:'Settings'};
     $('#panelTitle').textContent=titleMap[data.view]||'Noticeboard';
     $('#contextLine').textContent=data.view==='myview'?(firebaseStatus.user?.displayName||firebaseStatus.user?.email||'Personal workspace'):data.view==='admin'?'':data.view==='conversations'||data.view==='tasks'?(room()==='Board'?'Bridge Kids International Board':room()):orgName();
     $('#viewTag').textContent=data.view==='admin'?'':'Demo data';$('#viewTag').hidden=data.view==='admin';
