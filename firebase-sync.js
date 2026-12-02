@@ -32,8 +32,9 @@ function emitStatus(state, message) {
 }
 
 function emitMemberships() {
+  const socialAccessByOrg = Object.fromEntries(memberships.map(item => [item.key, item.socialAccess === true]));
   window.dispatchEvent(new CustomEvent('bkop-firebase-memberships', {
-    detail: { orgKeys: user ? memberships.map(item => item.key) : null }
+    detail: { orgKeys: user ? memberships.map(item => item.key) : null, socialAccessByOrg: user ? socialAccessByOrg : {} }
   }));
 }
 
@@ -176,6 +177,9 @@ function startOrgListeners(org, localState) {
       return email ? { email, name: member.displayName || member.name || email } : null;
     }).filter(Boolean);
     memberDirectoryByOrg.set(org.key, people);
+    const ownMembership = snapshot.docs.find(memberDoc => memberDoc.id.toLowerCase() === String(user && user.email || '').toLowerCase());
+    const membership = memberships.find(item => item.key === org.key);
+    if (ownMembership && membership) { membership.socialAccess = ownMembership.data().socialAccess === true; emitMemberships(); }
     publishMemberDirectory();
   }, () => {});
   listeners.push(membersStop);
