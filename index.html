@@ -287,6 +287,12 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 .when-tools .module-link[aria-current=page]{background:#050505;color:#fff;border:1px solid #fff;box-shadow:inset 0 0 0 1px #fff}
 @media(max-width:640px){.stage .other-spaces .mobile-workspace-name{display:none!important}}
 @media(max-width:380px){.stage .other-spaces .switch-space,.stage .other-spaces .switch-space[data-org=bki]{width:100%;height:auto;min-height:34px;max-width:none;font-size:9px}.when-tools .module-link,.when-tools .module-link[aria-current=page]{min-width:100px}}
+/* What actions: keep the circles, center plain text, and remove icon offsets. */
+.what-tools .module-link{display:grid;place-items:center;align-content:center}
+.what-tools .module-icon{display:none}
+.what-tools .module-link>span:last-child{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;display:block;width:auto;max-width:calc(100% - 10px);margin:0;text-align:center;font-size:10px;line-height:1.05;font-weight:850;overflow-wrap:anywhere}
+@media(max-width:800px){.what-tools .module-link>span:last-child{font-size:9px}}
+@media(max-width:520px){.what-tools .module-link>span:last-child{font-size:8px}}
 </style>
 </head>
 <body>
@@ -302,11 +308,11 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
       <section class="shared-question what-question" aria-labelledby="whatTitle">
         <h2 class="spine-title" id="whatTitle">What?</h2>
         <div class="what-tools">
-          <button class="module-link" type="button" data-view="noticeboard" aria-label="Post a Notice"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H6V3z"/><path d="M14 3v5h5M9 12h6M9 16h4"/><path d="m14.5 17.5 4-4 2 2-4 4-2.5.5z"/></svg></span><span><span class="desktop-label">Post a Notice</span><span class="mobile-label">Post</span></span></button>
-          <button class="module-link" type="button" data-view="conversations"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3h10A2.5 2.5 0 0 1 20 5.5v7a2.5 2.5 0 0 1-2.5 2.5H12l-4.5 4v-4h0A2.5 2.5 0 0 1 5 12.5z"/><path d="M9 8h7M9 11h5"/></svg></span><span><span class="desktop-label">Conversations</span><span class="mobile-label">Chat</span></span></button>
-          <button class="module-link" type="button" data-view="tasks"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></span><span>Tasks</span></button>
-          <button class="module-link" type="button" data-view="files"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h5l2 2h7a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M4 10h16"/></svg></span><span><span class="desktop-label">Shared Files</span><span class="mobile-label">Files</span></span></button>
-          <button class="module-link" type="button" data-view="email" aria-label="Email and Media"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4.5 7 7.5 6 7.5-6"/></svg></span><span><span class="desktop-label">Email &amp; Media</span><span class="mobile-label">Email<br>&amp; Media</span></span></button>
+          <button class="module-link" type="button" data-view="noticeboard" aria-label="Post a Notice"><span>Notice</span></button>
+          <button class="module-link" type="button" data-view="conversations" aria-label="Conversations"><span>Chat</span></button>
+          <button class="module-link" type="button" data-view="tasks" aria-label="Tasks"><span>Tasks</span></button>
+          <button class="module-link" type="button" data-view="files" aria-label="Shared files"><span>Files</span></button>
+          <button class="module-link" type="button" data-view="email" aria-label="Email"><span>Email</span></button>
         </div>
       </section>
       <section class="shared-question when-question" aria-labelledby="whenTitle">
