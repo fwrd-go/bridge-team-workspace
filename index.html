@@ -511,7 +511,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
   }
   function renderEmail(){return `
     <section class="card email-gateway"><div class="email-inbox-heading"><span>INBOX</span><h3>connect@bridge-kids.org</h3></div><a class="button primary email-entry" href="https://mail.google.com/mail/#inbox" target="_blank" rel="noopener"><span>▣ &nbsp; All incoming mail</span><span>↗</span></a><div class="email-filter-heading">FILTERED INBOXES</div><div class="email-filter-list">${[['Our Place @ Ben Washer Park','OPBWP'],['Business','Business'],['KIZAZI Fund','Kizazi Fund'],['Bridge Kids Groups','BK Groups']].map(([name,label])=>'<a class="email-entry email-filter" href="https://mail.google.com/mail/#label/'+encodeURIComponent(label)+'" target="_blank" rel="noopener"><span>✉ &nbsp; '+esc(name)+'</span><span>↗</span></a>').join('')}</div></section>
-    <section class="card" style="margin-top:12px"><h3>Social media</h3><form class="form-stack" data-form="social"><div class="field"><label>Caption</label><textarea name="caption" maxlength="2000" placeholder="Draft social copy…">${esc(data.socialDraft)}</textarea></div><div class="platforms"><button class="button" type="submit" name="socialAction" value="copy" title="Copy only the caption text">Copy caption</button><button class="button" type="submit" name="socialAction" value="facebook" aria-label="Open Facebook" title="Open Facebook">FB</button><button class="button" type="submit" name="socialAction" value="instagram" aria-label="Open Instagram" title="Open Instagram">IG</button></div></form></section>`}
+    ${socialAllowed()?`<section class="card" style="margin-top:12px"><h3>Social media</h3><form class="form-stack" data-form="social"><div class="field"><label>Caption</label><textarea name="caption" maxlength="2000" placeholder="Draft social copy…">${esc(data.socialDraft)}</textarea></div><div class="platforms"><button class="button" type="submit" name="socialAction" value="copy" title="Copy only the caption text">Copy caption</button><button class="button" type="submit" name="socialAction" value="facebook" aria-label="Open Facebook" title="Open Facebook">FB</button><button class="button" type="submit" name="socialAction" value="instagram" aria-label="Open Instagram" title="Open Instagram">IG</button></div></form></section>`:""}`}
   let firebaseStatus={state:'connecting',configured:false,user:null,message:'Connecting to the BKOP Firebase project…'};
   let driveConnected=false,driveNeedsReconnect=false;
   function driveConnectionControl(){
@@ -531,13 +531,15 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
     if(firebaseStatus.user){authPanel.innerHTML='<div class="card" style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><strong style="overflow-wrap:anywhere;min-width:0">Signed in as '+esc(firebaseStatus.user.email||'Firebase user')+'</strong><button class="button" type="button" data-action="firebase-signout" style="margin:0;flex-shrink:0">Sign out</button></div>';return}
     authPanel.innerHTML='<form class="form-stack" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary" type="submit">Sign in</button><button class="button" type="button" data-action="firebase-google">Sign in with Google</button></div></form>';
   }
-  let firebaseOrgKeys=null;
+  let firebaseOrgKeys=null,firebaseSocialAccess={};
+  function socialAllowed(){return firebaseSocialAccess[data.org]===true}
   window.addEventListener('bkop-member-directory',e=>{firebasePeople=e.detail?.people||[];if(data.view==='tasks')render()});
   window.addEventListener('bkop-firebase-status',e=>{updateFirebaseUI(e.detail);if(data.view==='myview')render()});
   window.addEventListener('bkop-drive-status',e=>{driveConnected=!!(e.detail&&e.detail.connected);driveNeedsReconnect=!!(e.detail&&e.detail.expired);updateDriveControls()});
   window.addEventListener('bkop-firebase-memberships',e=>{
     const keys=e.detail&&e.detail.orgKeys;
     firebaseOrgKeys=Array.isArray(keys)?keys:null;
+    firebaseSocialAccess=e.detail?.socialAccessByOrg||{};
     if(firebaseOrgKeys&&firebaseOrgKeys.length&&!firebaseOrgKeys.includes(data.org))data.org=firebaseOrgKeys[0];
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(err){}
     render();
