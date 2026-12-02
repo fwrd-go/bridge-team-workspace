@@ -329,7 +329,7 @@ async function uploadDriveFile(file, orgKey) {
   });
   if (!init.ok) {
     const detail = await init.json().catch(() => ({}));
-    if (init.status === 401) driveAccessToken = '';
+    if (init.status === 401) { driveAccessToken = ''; window.dispatchEvent(new CustomEvent('bkop-drive-status', { detail: { connected: false, expired: true } })); }
     const message = detail.error && detail.error.message ? detail.error.message : init.statusText;
     throw new Error(init.status === 403 ? 'Google Drive blocked this upload. Confirm the Drive API is enabled and this account can add files to the organization folder. ' + message : 'Drive upload could not start (' + init.status + '). ' + message);
   }
@@ -338,7 +338,7 @@ async function uploadDriveFile(file, orgKey) {
   const response = await fetch(sessionUrl, { method: 'PUT', headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': mimeType }, body: file });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
-    if (response.status === 401) driveAccessToken = '';
+    if (response.status === 401) { driveAccessToken = ''; window.dispatchEvent(new CustomEvent('bkop-drive-status', { detail: { connected: false, expired: true } })); }
     const message = detail.error && detail.error.message ? detail.error.message : response.statusText;
     throw new Error(response.status === 403 ? 'Google Drive blocked this upload. Confirm the Drive API is enabled and this account can add files to the organization folder. ' + message : 'Drive upload failed (' + response.status + '). ' + message);
   }
@@ -348,6 +348,8 @@ async function uploadDriveFile(file, orgKey) {
 }
 
 async function signOut() {
+  driveAccessToken = '';
+  window.dispatchEvent(new CustomEvent('bkop-drive-status', { detail: { connected: false } }));
   if (auth) await sdk.signOut(auth);
 }
 
