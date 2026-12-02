@@ -434,7 +434,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   window.addEventListener('bkop-org-state',e=>{
     const detail=e.detail||{},orgKey=detail.orgKey,state=detail.state||{};
     if(!orgKey)return;
-    ['notices','tasks','events','files'].forEach(k=>{data[k]=data[k].filter(item=>item.org!==orgKey).concat(Array.isArray(state[k])?state[k]:[])});
+    ['notices','tasks','events','files'].forEach(k=>{data[k]=data[k].filter(item=>item.org!==orgKey&&(k!=='files'||item.org!=='central')).concat(Array.isArray(state[k])?state[k]:[])});
     try{localStorage.setItem(KEY,JSON.stringify(data))}catch(err){}
     render();
   });
