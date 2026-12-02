@@ -36,6 +36,10 @@ function emitMemberships() {
   }));
 }
 
+function emitMemberDirectory(people) {
+  window.dispatchEvent(new CustomEvent('bkop-member-directory', { detail: { people: people || [] } }));
+}
+
 function signature(value) { return JSON.stringify(value); }
 
 function readLocalState() {
@@ -202,6 +206,25 @@ async function startWorkspaceSync() {
   stopAllListeners();
   memberships = await loadMemberships();
   emitMemberships();
+  const directorySets = await Promise.all(memberships.map(async org => {
+    try {
+      const snapshot = await sdk.getDocs(sdk.collection(db, 'orgs', org.id, 'members'));
+      return snapshot.docs.map(memberDoc => {
+        const member = memberDoc.data() || {};
+        const email = String(member.email || memberDoc.id || '').trim().toLowerCase();
+        return email ? { email, name: member.displayName || member.name || email, orgKey: org.key } : null;
+      }).filter(Boolean);
+    } catch (error) { return []; }
+  }));
+  const directory = new Map();
+  directorySets.flat().forEach(person => {
+    const existing = directory.get(person.email) || { email: person.email, name: person.name, orgKeys: [] };
+    if (!existing.orgKeys.includes(person.orgKey)) existing.orgKeys.push(person.orgKey);
+    if (!existing.name || existing.name === existing.email) existing.name = person.name;
+    directory.set(person.email, existing);
+  });
+  if (user && user.email && !directory.has(user.email.toLowerCase())) directory.set(user.email.toLowerCase(), { email: user.email.toLowerCase(), name: user.displayName || user.email, orgKeys: memberships.map(org => org.key) });
+  emitMemberDirectory(Array.from(directory.values()));
   if (!memberships.length) {
     emitStatus('error', 'Signed in as ' + (user.email || 'Firebase account') + ', but no BKOP organization membership was found. Ask an administrator to add this email in the secure workspace.');
     return;
@@ -232,6 +255,7 @@ async function connect(config) {
         memberships = [];
         emitMemberships();
         if (!user) {
+          emitMemberDirectory([]);
           emitStatus('signed-out', 'Firebase is configured. Sign in to start live workspace sync.');
           return;
         }
