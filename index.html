@@ -288,9 +288,14 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 @media(max-width:640px){.stage .other-spaces .mobile-workspace-name{display:none!important}}
 @media(max-width:380px){.stage .other-spaces .switch-space,.stage .other-spaces .switch-space[data-org=bki]{width:100%;height:auto;min-height:34px;max-width:none;font-size:9px}.when-tools .module-link,.when-tools .module-link[aria-current=page]{min-width:100px}}
 /* What actions: keep the circles, center plain text, and remove icon offsets. */
-.what-tools .module-link{display:grid;place-items:center;align-content:center}
+.what-tools .module-link{display:grid;place-items:center;align-content:center;color:#050505}
 .what-tools .module-icon{display:none}
 .what-tools .module-link>span:last-child{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;display:block;width:auto;max-width:calc(100% - 10px);margin:0;text-align:center;font-size:10px;line-height:1.05;font-weight:850;overflow-wrap:anywhere}
+.shared-question .what-tools .module-link:not([aria-current=page])>span:last-child{color:#050505}
+.shared-question .what-tools .module-link[aria-current=page],.shared-question .what-tools .module-link[aria-current=page]>span:last-child{color:#fff}
+.when-tools .module-link{color:#050505}
+.when-tools .module-link>span:last-child{color:inherit}
+.when-tools .module-link[aria-current=page],.when-tools .module-link[aria-current=page]>span:last-child{color:#fff}
 @media(max-width:800px){.what-tools .module-link>span:last-child{font-size:9px}}
 @media(max-width:520px){.what-tools .module-link>span:last-child{font-size:8px}}
 </style>
