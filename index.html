@@ -624,7 +624,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
       ? `<div class="hero-org admin" role="group" aria-label="Settings selected"><span class="hero-mark">⚙</span><span class="hero-name">Settings</span><span class="hero-caption">Workspace controls</span></div>`
       : `<div class="hero-org" role="group" aria-label="${esc(orgName())} selected"><span class="hero-mark">${ORG_MARKS[data.org]||'BK'}</span><span class="hero-name">${esc(orgName())}</span><span class="hero-caption">Current workspace</span></div>`;
     const switchLabels={bki:'Bridge Kids',ourplace:'Our Place',kizazi:'Kizazi'};
-    const orgOptions=Object.entries(ORGS).filter(([key])=>(firebaseOrgKeys===null||firebaseOrgKeys.length===0||firebaseOrgKeys.includes(key))).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="${key===data.org?'true':'false'}" ${key===data.org?'aria-current="page"':''}>${esc(switchLabels[key]||label)}</button>`).join('');
+    const orgOptions=Object.entries(ORGS).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="${key===data.org?'true':'false'}" ${key===data.org?'aria-current="page"':''}>${esc(switchLabels[key]||label)}</button>`).join('');
     const adminOption=adminActive?'':`<button class="switch-space admin" type="button" data-view="admin" aria-label="Open Settings" aria-pressed="false">Settings</button>`;
     $('#focusSpace').innerHTML=active+`<div class="focus-team"><h2 class="spine-title team-title">Who?</h2>
       <button class="module-link team-link who-choice" type="button" data-view="myview"><span>Me</span></button>
