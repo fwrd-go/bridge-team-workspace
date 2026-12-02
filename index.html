@@ -299,19 +299,23 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function panelHeader(title,desc){return `<div class="card"><h3>${title}</h3><p class="muted small" style="margin:0">${desc}</p></div>`}
   function safeHref(value){const raw=String(value||'').trim();if(!raw)return '';try{const url=new URL(raw);return url.protocol==='https:'||url.protocol==='http:'?url.href:''}catch(e){return ''}}
   function formatSize(bytes){return bytes<1024*1024?Math.max(1,Math.round(bytes/1024))+' KB':(bytes/1024/1024).toFixed(1)+' MB'}
-  function addNoticeFiles(notice,files){
+  async function addNoticeFiles(notice,files,orgKey){
     notice.attachments=Array.isArray(notice.attachments)?notice.attachments:[];
-    Array.from(files||[]).filter(file=>file&&file.name).forEach(file=>{
-      const fid=id(),size=formatSize(file.size||0),kind=file.type||'File',created=stamp();
-      FILES[fid]=file;
-      notice.attachments.push({id:fid,name:file.name,type:file.type||'',size});
-      data.files.unshift({id:fid,org:'central',name:file.name,kind,size,created,source:'notice',noticeId:notice.id});
-    });
+    for(const file of Array.from(files||[]).filter(item=>item&&item.name)){
+      try{
+        if(!window.BKOPFirebase?.uploadDriveFile)throw new Error('Firebase Drive connection is still loading.');
+        const saved=await window.BKOPFirebase.uploadDriveFile(file,orgKey);
+        const size=formatSize(file.size||0),kind=file.type||'File',created=stamp();
+        notice.attachments.push({id:saved.id,driveId:saved.driveId,name:saved.name,type:saved.type,size,url:saved.url});
+        data.files.unshift({id:saved.id,driveId:saved.driveId,url:saved.url,org:'central',name:saved.name,kind,size,created,source:'notice',noticeId:notice.id});
+      }catch(error){toast(error.message||'Drive upload failed');return false}
+    }
+    return true;
   }
   function renderNoticeResources(notice){
     const href=safeHref(notice.link),attachments=Array.isArray(notice.attachments)?notice.attachments:[];
     const linkMarkup=href?`<a class="notice-resource-link" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(notice.linkLabel||'Open link')} ↗</a>`:'';
-    const filesMarkup=attachments.map(a=>FILES[a.id]?`<button class="notice-file-link" type="button" data-action="preview-file" data-id="${esc(a.id)}">📎 ${esc(a.name)}</button>`:`<span class="notice-file-missing">📎 ${esc(a.name)} · in shared files</span>`).join('');
+    const filesMarkup=attachments.map(a=>a.url?`<a class="notice-file-link" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">📎 ${esc(a.name)} ↗</a>`:FILES[a.id]?`<button class="notice-file-link" type="button" data-action="preview-file" data-id="${esc(a.id)}">📎 ${esc(a.name)}</button>`:`<span class="notice-file-missing">📎 ${esc(a.name)} · in shared files</span>`).join('');
     return linkMarkup||filesMarkup?`<div class="notice-resources">${linkMarkup}${filesMarkup}</div>`:'';
   }
   function pingAudienceLabel(value){
@@ -376,8 +380,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function renderFiles(){
     const items=data.files.filter(f=>f.org==='central'||f.org===data.org).sort((a,b)=>b.created.localeCompare(a.created));return `
     <div class="file-scope"><label class="label" for="fileScope">Save new files to</label><select id="fileScope"><option value="central">Shared files</option><option value="org">${esc(orgName())} only</option></select></div>
-    <div class="file-picker"><strong>Choose documents, photos, or PDFs</strong><div class="small muted" style="margin-top:5px">The demo keeps selected files on this device; the live workspace will connect to the shared Google Drive folder.</div><input id="fileInput" type="file" multiple></div>
-    <div class="item-list" style="margin-top:14px">${items.length?items.map(f=>`<article class="item"><div class="item-top"><div><strong class="file-name">${esc(f.name)}</strong><div class="item-meta"><span>${esc(f.kind||'File')}</span><span>${esc(f.size||'')}</span><span>${f.org==='central'?'Shared':esc(orgName())}</span><span>${fmt(f.created)}</span></div></div><div class="item-actions">${FILES[f.id]?`<button class="mini" type="button" data-action="preview-file" data-id="${esc(f.id)}">Preview</button>`:'<span class="tag">Name saved for demo</span>'}<button class="mini remove" type="button" data-action="delete-file" data-id="${esc(f.id)}">Remove</button></div></div></article>`).join(''):'<div class="empty">No files in this library yet.</div>'}</div>`;
+    <div class="file-picker"><strong>Choose documents, photos, or PDFs</strong><div class="small muted" style="margin-top:5px">Uploads go to this organization’s Google Drive folder and are shared as Drive links.</div><button class="mini" type="button" data-action="drive-connect">Connect Google Drive</button><div class="small muted" id="driveConnectState" style="margin-top:6px">Connect Drive before uploading.</div><input id="fileInput" type="file" multiple></div>
+    <div class="item-list" style="margin-top:14px">${items.length?items.map(f=>`<article class="item"><div class="item-top"><div><strong class="file-name">${esc(f.name)}</strong><div class="item-meta"><span>${esc(f.kind||'File')}</span><span>${esc(f.size||'')}</span><span>${f.org==='central'?'Shared':esc(orgName())}</span><span>${fmt(f.created)}</span></div></div><div class="item-actions">${f.url?`<a class="mini" href="${esc(f.url)}" target="_blank" rel="noopener">Open in Drive</a>`:FILES[f.id]?`<button class="mini" type="button" data-action="preview-file" data-id="${esc(f.id)}">Preview</button>`:'<span class="tag">Name saved for demo</span>'}<button class="mini remove" type="button" data-action="delete-file" data-id="${esc(f.id)}">Remove</button></div></div></article>`).join(''):'<div class="empty">No files in this library yet.</div>'}</div>`;
   }
   function inThisWeek(dateStr){const d=new Date(dateStr+'T12:00:00'),now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(start.getDate()+7);return d>=start&&d<end}
   function renderCalendar(){const items=data.events.filter(e=>e.org===data.org).sort((a,b)=>a.date.localeCompare(b.date));const show=calendarFilter==='week'?items.filter(e=>inThisWeek(e.date)):items;return `${panelHeader('Calendar','Add a demo event and filter to this week. Events are stored only in this browser.')}
@@ -536,9 +540,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(a==='delete-member'){data.members=data.members.filter(x=>x.id!==which);commit();return}
     if(a==='calendar-filter'){calendarFilter=b.dataset.value||'all';render();return}
     if(a==='firebase-google'){if(!window.BKOPFirebase){toast('Firebase module is still loading');return}try{await window.BKOPFirebase.signInGoogle()}catch(err){toast(err.message||'Google sign-in failed')}return}
+    if(a==='drive-connect'){try{await window.BKOPFirebase.connectDrive();const state=$('#driveConnectState');if(state)state.textContent='Google Drive is connected. Choose files to upload.';toast('Google Drive connected')}catch(err){toast(err.message||'Google Drive could not connect')}return}
     if(a==='firebase-signout'){try{await window.BKOPFirebase?.signOut()}catch(err){toast(err.message||'Sign out failed')}return}
   });
-  document.addEventListener('change',e=>{
+  document.addEventListener('change',async e=>{
     const t=e.target;
     if(t.matches('[data-action="toggle-task"]')){const task=data.tasks.find(x=>x.id===t.dataset.id);if(task)task.done=t.checked;save();render();return}
     if(t.matches('[data-action="checklist"]')){data.checklist=data.checklist||{};data.checklist[t.dataset.key]=t.checked;save();toast('Demo checklist updated');return}
@@ -546,7 +551,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     if(t.matches('[data-change="task-assignment"]')){taskAssignment=t.value;render();return}
     if(t.matches('[data-change="task-status"]')){taskStatus=t.value;render();return}
     if(t.matches('[data-change="room"]')){if(COMMITTEE_SPACES.includes(t.value))data.sharedRoom=t.value;else{data.sharedRoom='';data.rooms[data.org]=t.value}save();render();return}
-    if(t.id==='fileInput'&&t.files){const scope=$('#fileScope')?.value||'central';Array.from(t.files).filter(f=>f&&f.name).forEach(f=>{const fid=id();FILES[fid]=f;data.files.unshift({id:fid,org:scope==='central'?'central':data.org,name:f.name,kind:f.type||'File',size:formatSize(f.size||0),created:stamp()})});save();render();toast(scope==='central'?'Added to the central files demo':'Added to this organization')}
+    if(t.id==='fileInput'&&t.files){const scope=$('#fileScope')?.value||'central',picked=Array.from(t.files).filter(f=>f&&f.name);for(const file of picked){try{const saved=await window.BKOPFirebase.uploadDriveFile(file,data.org);data.files.unshift({id:saved.id,driveId:saved.driveId,url:saved.url,org:scope==='central'?'central':data.org,name:saved.name,kind:file.type||'File',size:formatSize(file.size||0),created:stamp()})}catch(error){toast(error.message||'Drive upload failed');break}}t.value='';save();render();if(!picked.length)return;toast('Uploaded to Google Drive and shared with this workspace')}
     if(t.id==='socialMediaInput'&&t.files){
       const picked=Array.from(t.files),allowed=picked.filter(f=>String(f.type||'').startsWith('image/')||f.type==='application/pdf'||/\.(jpe?g|png|gif|webp|heic|pdf)$/i.test(f.name));
       allowed.forEach(f=>{const fid=id();SOCIAL_FILES[fid]=f;if(String(f.type||'').startsWith('image/')||/\.(jpe?g|png|gif|webp|heic)$/i.test(f.name))SOCIAL_URLS[fid]=URL.createObjectURL(f);data.socialMedia.push({id:fid,name:f.name,type:f.type||'',size:f.size<1024*1024?Math.max(1,Math.round(f.size/1024))+' KB':(f.size/1024/1024).toFixed(1)+' MB'});});
@@ -566,13 +571,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
       const isDraft=!!(editingNoticeDraft&&editingNoticeDraft.id===form.dataset.id);const n=data.notices.find(x=>x.id===form.dataset.id)||(isDraft?editingNoticeDraft:null);if(!n)return;
       const rawLink=String(f.get('link')||'').trim(),link=safeHref(rawLink);
       if(rawLink&&!link){toast('Use a full http:// or https:// link');return}
-      n.title=f.get('title').trim();n.body=f.get('body').trim();n.link=link;n.linkLabel=link?(n.linkLabel||'Open link'):'';n.ping=String(f.get('ping')||'none');n.pinned=f.has('pinned');n.mock=false;n.updated=stamp();addNoticeFiles(n,f.getAll('attachments'));if(isDraft){data.notices.unshift(n);editingNoticeDraft=null}recentlyPostedNoticeId=n.id;lastNoticeAction='edited';editingNoticeId=null;commit();toast('Notice updated');requestAnimationFrame(()=>document.getElementById('topNotices')?.scrollIntoView({behavior:'smooth',block:'start'}));return;
+      n.title=f.get('title').trim();n.body=f.get('body').trim();n.link=link;n.linkLabel=link?(n.linkLabel||'Open link'):'';n.ping=String(f.get('ping')||'none');n.pinned=f.has('pinned');n.mock=false;n.updated=stamp();if(!await addNoticeFiles(n,f.getAll('attachments'),data.org))return;if(isDraft){data.notices.unshift(n);editingNoticeDraft=null}recentlyPostedNoticeId=n.id;lastNoticeAction='edited';editingNoticeId=null;commit();toast('Notice updated');requestAnimationFrame(()=>document.getElementById('topNotices')?.scrollIntoView({behavior:'smooth',block:'start'}));return;
     }
     if(kind==='notice'){
       const rawLink=String(f.get('link')||'').trim(),link=safeHref(rawLink);
       if(rawLink&&!link){toast('Use a full http:// or https:// link');return}
       const n={id:id(),org:data.org,title:f.get('title').trim(),body:f.get('body').trim(),link,linkLabel:link?'Open link':'',ping:String(f.get('ping')||'none'),attachments:[],pinned:f.has('pinned'),created:stamp()};
-      addNoticeFiles(n,f.getAll('attachments'));data.notices.unshift(n);recentlyPostedNoticeId=n.id;lastNoticeAction='posted';editingNoticeId=null;commit();toast(`Posted to ${orgName()} · Notice cards updated`);requestAnimationFrame(()=>document.getElementById('topNotices')?.scrollIntoView({behavior:'smooth',block:'start'}));return;
+      if(!await addNoticeFiles(n,f.getAll('attachments'),data.org))return;data.notices.unshift(n);recentlyPostedNoticeId=n.id;lastNoticeAction='posted';editingNoticeId=null;commit();toast(`Posted to ${orgName()} · Notice cards updated`);requestAnimationFrame(()=>document.getElementById('topNotices')?.scrollIntoView({behavior:'smooth',block:'start'}));return;
     }
     if(kind==='conversation-edit'||kind==='conversation-delete'){const isComment=form.dataset.target==='comment',i=Number(form.dataset.index),which=form.dataset.id,t=isComment?data.tasks.find(x=>x.id===which):null,m=isComment?t?.comments?.[i]:data.messages.find(x=>x.id===which);if(!m)return;if(kind==='conversation-edit'){const body=String(f.get('body')||'').trim();if(!body)return;m.body=body.slice(0,isComment?500:1000);m.updated=stamp()}else if(isComment){t.comments.splice(i,1)}else{data.messages=data.messages.filter(x=>x.id!==which)}commit();if(isComment)document.querySelectorAll('form[data-form="task-comment"]').forEach(el=>{if(el.dataset.id===which)el.closest('details').open=true});return}
     if(kind==='message'){
