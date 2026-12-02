@@ -48,7 +48,7 @@ function orgState(source, orgKey) {
     notices: (source.notices || []).filter(item => item.org === orgKey),
     tasks: (source.tasks || []).filter(item => item.org === orgKey),
     events: (source.events || []).filter(item => item.org === orgKey),
-    files: (source.files || []).filter(item => item.org === orgKey)
+    files: (source.files || []).filter(item => item.org === orgKey || item.org === 'central')
   };
 }
 
