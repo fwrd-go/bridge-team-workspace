@@ -555,7 +555,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
     firebaseStatus=status||firebaseStatus;
     const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.classList.toggle('is-start',!firebaseStatus.user);authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Start here: sign in to BKOP');}
     const statusEl=$('#firebaseStatus'),authPanel=$('#firebaseAuthPanel');
-    if(statusEl){statusEl.textContent=firebaseStatus.state==='connected'?'Connected':firebaseStatus.state==='connecting'?'Connecting…':'Not connected';statusEl.title=firebaseStatus.message||'';statusEl.dataset.state=firebaseStatus.state||'local'}
+    if(statusEl){const connected=!!firebaseStatus.user||firebaseStatus.state==='connected';statusEl.textContent=connected?'Connected':firebaseStatus.state==='connecting'?'Connecting…':'Not connected';statusEl.title=connected?'Your BKOP account is connected to Firebase.':firebaseStatus.message||'';statusEl.dataset.state=connected?'connected':firebaseStatus.state||'local'}
     if(!authPanel)return;
     if(!firebaseStatus.configured){authPanel.innerHTML='<p class="small muted">Firebase is loading. Sign-in will appear when the connection is ready.</p>';return}
     if(firebaseStatus.user){authPanel.innerHTML='<div class="card" style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><strong style="overflow-wrap:anywhere;min-width:0">Signed in as '+esc(firebaseStatus.user.email||'Firebase user')+'</strong><button class="button" type="button" data-action="firebase-signout" style="margin:0;flex-shrink:0">Sign out</button></div>';return}
