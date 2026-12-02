@@ -19,6 +19,7 @@ let authUnsubscribe = null;
 let listeners = [];
 let lastSignatures = new Map();
 let configuredProject = '';
+let memberDirectoryByOrg = new Map();
 
 function emitStatus(state, message) {
   window.BKOPFirebase.status = {
@@ -38,6 +39,18 @@ function emitMemberships() {
 
 function emitMemberDirectory(people) {
   window.dispatchEvent(new CustomEvent('bkop-member-directory', { detail: { people: people || [] } }));
+}
+
+function publishMemberDirectory() {
+  const directory = new Map();
+  memberships.forEach(org => (memberDirectoryByOrg.get(org.key) || []).forEach(person => {
+    const existing = directory.get(person.email) || { email: person.email, name: person.name || person.email, orgKeys: [] };
+    if (!existing.orgKeys.includes(org.key)) existing.orgKeys.push(org.key);
+    if ((!existing.name || existing.name === existing.email) && person.name) existing.name = person.name;
+    directory.set(person.email, existing);
+  }));
+  if (user && user.email && !directory.has(user.email.toLowerCase())) directory.set(user.email.toLowerCase(), { email: user.email.toLowerCase(), name: user.displayName || user.email, orgKeys: memberships.map(org => org.key) });
+  emitMemberDirectory(Array.from(directory.values()));
 }
 
 function signature(value) { return JSON.stringify(value); }
@@ -156,6 +169,17 @@ function startOrgListeners(org, localState) {
   }, error => emitStatus('error', explain(error)));
   listeners.push(stateStop);
 
+  const membersStop = sdk.onSnapshot(sdk.collection(db, 'orgs', org.id, 'members'), snapshot => {
+    const people = snapshot.docs.map(memberDoc => {
+      const member = memberDoc.data() || {};
+      const email = String(member.email || memberDoc.id || '').trim().toLowerCase();
+      return email ? { email, name: member.displayName || member.name || email } : null;
+    }).filter(Boolean);
+    memberDirectoryByOrg.set(org.key, people);
+    publishMemberDirectory();
+  }, () => {});
+  listeners.push(membersStop);
+
   const messagesQuery = sdk.query(
     sdk.collection(db, 'orgs', org.id, 'rooms', 'general', 'messages'),
     sdk.orderBy('createdAt', 'asc'),
@@ -204,27 +228,10 @@ function startCommitteeListener(room) {
 
 async function startWorkspaceSync() {
   stopAllListeners();
+  memberDirectoryByOrg.clear();
   memberships = await loadMemberships();
   emitMemberships();
-  const directorySets = await Promise.all(memberships.map(async org => {
-    try {
-      const snapshot = await sdk.getDocs(sdk.collection(db, 'orgs', org.id, 'members'));
-      return snapshot.docs.map(memberDoc => {
-        const member = memberDoc.data() || {};
-        const email = String(member.email || memberDoc.id || '').trim().toLowerCase();
-        return email ? { email, name: member.displayName || member.name || email, orgKey: org.key } : null;
-      }).filter(Boolean);
-    } catch (error) { return []; }
-  }));
-  const directory = new Map();
-  directorySets.flat().forEach(person => {
-    const existing = directory.get(person.email) || { email: person.email, name: person.name, orgKeys: [] };
-    if (!existing.orgKeys.includes(person.orgKey)) existing.orgKeys.push(person.orgKey);
-    if (!existing.name || existing.name === existing.email) existing.name = person.name;
-    directory.set(person.email, existing);
-  });
-  if (user && user.email && !directory.has(user.email.toLowerCase())) directory.set(user.email.toLowerCase(), { email: user.email.toLowerCase(), name: user.displayName || user.email, orgKeys: memberships.map(org => org.key) });
-  emitMemberDirectory(Array.from(directory.values()));
+  publishMemberDirectory();
   if (!memberships.length) {
     emitStatus('error', 'Signed in as ' + (user.email || 'Firebase account') + ', but no BKOP organization membership was found. Ask an administrator to add this email in the secure workspace.');
     return;
@@ -252,6 +259,8 @@ async function connect(config) {
       authUnsubscribe = f.onAuthStateChanged(auth, async nextUser => {
         user = nextUser;
         stopAllListeners();
+        memberDirectoryByOrg.clear();
+        emitMemberDirectory([]);
         memberships = [];
         emitMemberships();
         if (!user) {
