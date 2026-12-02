@@ -298,10 +298,12 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 .when-tools .module-link[aria-current=page],.when-tools .module-link[aria-current=page]>span:last-child{color:#fff}
 @media(max-width:800px){.what-tools .module-link>span:last-child{font-size:9px}}
 @media(max-width:520px){.what-tools .module-link>span:last-child{font-size:8px}}
-/* Textile-inspired geometric trim frames the first route cues. */
-.auth-quick-action.is-start{border:3px solid transparent;background:linear-gradient(#ffed00,#ffed00) padding-box,repeating-linear-gradient(135deg,#141414 0 4px,#ffed00 4px 8px,#c83f36 8px 12px,#23844d 12px 16px) border-box;color:#050505;box-shadow:0 0 0 2px #ffed00,0 3px 0 #8b8200;font-weight:900}
-.auth-quick-action.is-start:hover{background:linear-gradient(#050505,#050505) padding-box,repeating-linear-gradient(135deg,#141414 0 4px,#ffed00 4px 8px,#c83f36 8px 12px,#23844d 12px 16px) border-box;color:#ffed00;border-color:transparent;box-shadow:0 0 0 2px #ffed00,0 3px 0 #8b8200}
-.where-guidance{justify-self:center;margin:-1px 0 3px;padding:3px 7px;border:2px solid transparent;border-radius:999px;background:linear-gradient(#ffed00,#ffed00) padding-box,repeating-linear-gradient(135deg,#141414 0 4px,#ffed00 4px 8px,#c83f36 8px 12px,#23844d 12px 16px) border-box;color:#050505;font-size:8px;font-weight:900;letter-spacing:.04em;text-align:center;line-height:1}
+/* Yellow wayfinding is reserved for sign-in. */
+.auth-quick-action.is-start{background:#ffed00;color:#050505;border:2px solid #ffed00;box-shadow:0 0 0 2px #ffed00,0 3px 0 #8b8200;font-weight:900}
+.auth-quick-action.is-start:hover{background:#050505;color:#ffed00;border-color:#ffed00;box-shadow:0 0 0 2px #ffed00,0 3px 0 #8b8200}
+.signin-guide{display:inline-flex;align-items:center;margin:8px 0 0;padding:6px 11px;background:#ffed00;color:#050505;border:2px solid #ffed00;border-radius:8px;font-size:11px;font-weight:950;letter-spacing:.12em}
+.signin-options{border:2px solid #ffed00;border-radius:12px;padding:12px;margin-top:6px}
+.signin-options .signin-choice{border:2px solid #ffed00;box-shadow:0 2px 0 #8b8200}
 </style>
 </head>
 <body>
@@ -554,7 +556,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
     if(!authPanel)return;
     if(!firebaseStatus.configured){authPanel.innerHTML='<p class="small muted">Firebase is loading. Sign-in will appear when the connection is ready.</p>';return}
     if(firebaseStatus.user){authPanel.innerHTML='<div class="card" style="margin:10px 0 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><strong style="overflow-wrap:anywhere;min-width:0">Signed in as '+esc(firebaseStatus.user.email||'Firebase user')+'</strong><button class="button" type="button" data-action="firebase-signout" style="margin:0;flex-shrink:0">Sign out</button></div>';return}
-    authPanel.innerHTML='<form class="form-stack" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary" type="submit">Sign in</button><button class="button" type="button" data-action="firebase-google">Sign in with Google</button></div></form>';
+    authPanel.innerHTML='<div class="signin-guide"><strong>SIGN IN HERE</strong></div><form class="form-stack signin-options" data-form="firebase-signin"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="username" required placeholder="Email address"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Password"></div><div class="toolbar"><button class="button primary signin-choice" type="submit">Sign in</button><button class="button signin-choice" type="button" data-action="firebase-google">Sign in with Google</button></div></form>';
   }
   let firebaseOrgKeys=null,firebaseSocialAccess={};
   function socialAllowed(){return firebaseSocialAccess[data.org]===true}
@@ -624,7 +626,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
       <button class="module-link team-link who-choice" type="button" data-view="myview"><span>Me</span></button>
       <button class="module-link team-link who-choice" type="button" data-action="open-room" data-id="Board"><span>Board Members</span></button>
       <button class="module-link team-link who-choice" type="button" data-action="open-committees"><span>Committees</span></button></div>`;
-    $('#otherSpaces').innerHTML=`<div class="switch-title">Where?</div>${firebaseStatus.user?'<div class="where-guidance">Choose a workspace</div>':''}<div class="mobile-workspace-name">${adminActive?'':esc(orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
+    $('#otherSpaces').innerHTML=`<div class="switch-title">Where?</div><div class="mobile-workspace-name">${adminActive?'':esc(orgName())}</div><div class="switch-list">${orgOptions}${adminOption}</div>`;
   }
   function render(){
     const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Sign in to BKOP');}
