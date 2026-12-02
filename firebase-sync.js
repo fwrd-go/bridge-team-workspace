@@ -298,11 +298,48 @@ async function signInGoogle() {
   return result.user;
 }
 
+let driveAccessToken = '';
+const DRIVE_FOLDERS = { bki: '1XgoqXSXD4ZtKCtTaJESj0trnd8oxEjnV', ourplace: '1CNHoAp9Up0iH-Nm1voSaW__MYOfHJyNC', kizazi: '1140jGNxZ3zM4FqQCYdkgXIi5iTnq07xy' };
+
+async function connectDrive() {
+  if (!auth || !user) throw new Error('Sign in to BKOP first.');
+  const provider = new sdk.GoogleAuthProvider();
+  provider.addScope('https://www.googleapis.com/auth/drive.file');
+  provider.setCustomParameters({ prompt: 'consent select_account' });
+  const isGoogleLinked = (user.providerData || []).some(item => item.providerId === 'google.com');
+  const result = isGoogleLinked ? await sdk.reauthenticateWithPopup(user, provider) : await sdk.linkWithPopup(user, provider);
+  const credential = sdk.GoogleAuthProvider.credentialFromResult(result);
+  if (!credential || !credential.accessToken) throw new Error('Google did not return Drive access. Try Connect Google Drive again.');
+  driveAccessToken = credential.accessToken;
+  window.dispatchEvent(new CustomEvent('bkop-drive-status', { detail: { connected: true } }));
+  return true;
+}
+
+async function uploadDriveFile(file, orgKey) {
+  if (!file || !file.name) throw new Error('Choose a file to upload.');
+  if (!driveAccessToken) throw new Error('Connect Google Drive first, then choose the file again.');
+  const parent = DRIVE_FOLDERS[orgKey];
+  if (!parent) throw new Error('No Google Drive folder is configured for this organization.');
+  const boundary = 'bkop_' + Math.random().toString(16).slice(2);
+  const metadata = { name: file.name, mimeType: file.type || 'application/octet-stream', parents: [parent] };
+  const body = new Blob(['--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n', JSON.stringify(metadata), '\r\n--' + boundary + '\r\nContent-Type: ' + (file.type || 'application/octet-stream') + '\r\n\r\n', file, '\r\n--' + boundary + '--'], { type: 'multipart/related; boundary=' + boundary });
+  const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,parents', { method: 'POST', headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => ({}));
+    if (response.status === 401) driveAccessToken = '';
+    const message = detail.error && detail.error.message ? detail.error.message : response.statusText;
+    throw new Error(response.status === 403 ? 'Google Drive blocked this upload. Confirm the Drive API is enabled and this account can add files to the organization folder. ' + message : 'Drive upload failed (' + response.status + '). ' + message);
+  }
+  const saved = await response.json();
+  const url = saved.webViewLink || ('https://drive.google.com/open?id=' + saved.id);
+  return { id: saved.id, driveId: saved.id, name: saved.name || file.name, type: saved.mimeType || file.type || '', url, webViewLink: url };
+}
+
 async function signOut() {
   if (auth) await sdk.signOut(auth);
 }
 
-window.BKOPFirebase = { status: null, connect, save, sendMessage, signInEmail, signInGoogle, signOut };
+window.BKOPFirebase = { status: null, connect, save, sendMessage, signInEmail, signInGoogle, connectDrive, uploadDriveFile, signOut };
 emitStatus('local', 'Local demo only · add your Firebase web app config to connect.');
 
 try {
