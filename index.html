@@ -290,14 +290,14 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 /* What actions: keep the circles, center plain text, and remove icon offsets. */
 .what-tools .module-link{display:grid;place-items:center;align-content:center;color:#050505}
 .what-tools .module-icon{display:none}
-.what-tools .module-link>span:last-child{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;display:block;width:auto;max-width:calc(100% - 10px);margin:0;text-align:center;font-size:10px;line-height:1.05;font-weight:850;overflow-wrap:anywhere}
+.what-tools .module-link>span:last-child{position:static;left:auto;right:auto;top:auto;bottom:auto;transform:none;display:block;width:auto;max-width:none;margin:0;text-align:center;font-size:10px;line-height:1.05;font-weight:850;white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
 .shared-question .what-tools .module-link:not([aria-current=page])>span:last-child{color:#050505}
 .shared-question .what-tools .module-link[aria-current=page],.shared-question .what-tools .module-link[aria-current=page]>span:last-child{color:#fff}
 .when-tools .module-link{color:#050505}
 .when-tools .module-link>span:last-child{color:inherit}
 .when-tools .module-link[aria-current=page],.when-tools .module-link[aria-current=page]>span:last-child{color:#fff}
-@media(max-width:800px){.what-tools .module-link>span:last-child{font-size:9px}}
-@media(max-width:520px){.what-tools .module-link>span:last-child{font-size:8px}}
+@media(max-width:800px){.what-tools .module-link>span:last-child{font-size:10px}}
+@media(max-width:520px){.what-tools .module-link>span:last-child{font-size:9px}}
 /* A traveling tricolor edge draws the eye to sign-in without adding fill. */
 @property --route-angle{syntax:'<angle>';initial-value:0deg;inherits:false}
 @keyframes route-snake{to{--route-angle:360deg}}
