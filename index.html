@@ -713,6 +713,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
     if(kind==='inbox'){data.inbox=f.get('inbox').trim();commit();toast('Inbox saved in demo');return}
     if(kind==='email-draft'){const params=new URLSearchParams({view:'cm',fs:'1',to:f.get('to')||'',su:f.get('subject')||'',body:f.get('body')||''});window.open('https://mail.google.com/mail/?'+params.toString(),'_blank','noopener');return}
     if(kind==='social'){
+      if(!socialAllowed()){toast('Social posting is not enabled for your account in this organization');return}
       data.socialDraft=f.get('caption').trim();save();
       const action=e.submitter&&e.submitter.value;
       const selectedFiles=(data.socialMedia||[]).map(m=>SOCIAL_FILES[m.id]).filter(Boolean);
