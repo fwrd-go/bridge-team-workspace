@@ -320,10 +320,22 @@ async function uploadDriveFile(file, orgKey) {
   if (!driveAccessToken) throw new Error('Connect Google Drive first, then choose the file again.');
   const parent = DRIVE_FOLDERS[orgKey];
   if (!parent) throw new Error('No Google Drive folder is configured for this organization.');
-  const boundary = 'bkop_' + Math.random().toString(16).slice(2);
-  const metadata = { name: file.name, mimeType: file.type || 'application/octet-stream', parents: [parent] };
-  const body = new Blob(['--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n', JSON.stringify(metadata), '\r\n--' + boundary + '\r\nContent-Type: ' + (file.type || 'application/octet-stream') + '\r\n\r\n', file, '\r\n--' + boundary + '--'], { type: 'multipart/related; boundary=' + boundary });
-  const response = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,parents', { method: 'POST', headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
+  const mimeType = file.type || 'application/octet-stream';
+  const uploadUrl = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,webViewLink,parents';
+  const init = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': mimeType, 'X-Upload-Content-Length': String(file.size) },
+    body: JSON.stringify({ name: file.name, mimeType, parents: [parent] })
+  });
+  if (!init.ok) {
+    const detail = await init.json().catch(() => ({}));
+    if (init.status === 401) driveAccessToken = '';
+    const message = detail.error && detail.error.message ? detail.error.message : init.statusText;
+    throw new Error(init.status === 403 ? 'Google Drive blocked this upload. Confirm the Drive API is enabled and this account can add files to the organization folder. ' + message : 'Drive upload could not start (' + init.status + '). ' + message);
+  }
+  const sessionUrl = init.headers.get('Location');
+  if (!sessionUrl) throw new Error('Google Drive did not return an upload session. Reconnect Drive and try again.');
+  const response = await fetch(sessionUrl, { method: 'PUT', headers: { Authorization: 'Bearer ' + driveAccessToken, 'Content-Type': mimeType }, body: file });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
     if (response.status === 401) driveAccessToken = '';
@@ -332,7 +344,7 @@ async function uploadDriveFile(file, orgKey) {
   }
   const saved = await response.json();
   const url = saved.webViewLink || ('https://drive.google.com/open?id=' + saved.id);
-  return { id: saved.id, driveId: saved.id, name: saved.name || file.name, type: saved.mimeType || file.type || '', url, webViewLink: url };
+  return { id: saved.id, driveId: saved.id, name: saved.name || file.name, type: saved.mimeType || mimeType, url, webViewLink: url };
 }
 
 async function signOut() {
