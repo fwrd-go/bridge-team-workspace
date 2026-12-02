@@ -426,6 +426,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   function updateDriveControls(){document.querySelectorAll('[data-action="drive-connect"]').forEach(button=>{button.textContent=driveConnected?'Google Drive connected ✓':driveNeedsReconnect?'Reconnect Google Drive':'Connect Google Drive';button.disabled=driveConnected;button.setAttribute('aria-pressed',String(driveConnected));button.classList.toggle('drive-connected',driveConnected);});document.querySelectorAll('.drive-connect-state').forEach(node=>{node.textContent=driveConnected?'Drive is connected; uploads will appear in the shared folders.':driveNeedsReconnect?'Drive access expired. Reconnect before uploading.':'Connect Drive once to upload files and notice attachments.'})}
   function updateFirebaseUI(status){
     firebaseStatus=status||firebaseStatus;
+    const authAction=$('#authQuickAction');if(authAction){authAction.textContent=firebaseStatus.user?'Account':'Sign in';authAction.setAttribute('aria-label',firebaseStatus.user?'Account settings and sign-in':'Sign in to BKOP');}
     const statusEl=$('#firebaseStatus'),authPanel=$('#firebaseAuthPanel');
     if(statusEl){statusEl.textContent=firebaseStatus.state==='connected'?'Connected':firebaseStatus.state==='connecting'?'Connecting…':'Not connected';statusEl.title=firebaseStatus.message||'';statusEl.dataset.state=firebaseStatus.state||'local'}
     if(!authPanel)return;
