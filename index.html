@@ -277,6 +277,15 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
 #mainPanel .task-due-date{display:block;width:100%;max-width:145px;min-width:0;box-sizing:border-box;padding:8px 6px;font-size:14px}
 @media(max-width:800px){#mainPanel .task-due-date{max-width:140px}}
 @media(max-width:520px){#mainPanel .task-due-date{max-width:135px;padding:7px 5px;font-size:13px}}
+/* Where and When use text labels with fixed-size selection states. */
+.stage .other-spaces{align-items:stretch;justify-content:center}
+.stage .other-spaces .switch-list{display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%}
+.stage .other-spaces .switch-space,.stage .other-spaces .switch-space[data-org=bki]{box-sizing:border-box;width:100%;height:auto;min-height:34px;max-width:none;aspect-ratio:auto;flex:none;border-radius:999px;padding:7px 10px;display:flex;align-items:center;justify-content:center;white-space:normal;text-align:center;font-size:10px;line-height:1.1;font-weight:800;background:#050505;color:#fff;border:1px solid #fff;box-shadow:none;transform:none}
+.stage .other-spaces .switch-space[aria-pressed=true]{background:#fff;color:#050505;border:1px solid #fff;box-shadow:none;transform:none}
+.when-tools .module-link,.when-tools .module-link[aria-current=page]{position:static;display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-width:110px;min-height:34px;aspect-ratio:auto;border-radius:999px;padding:8px 16px;border:1px solid #fff;box-shadow:0 2px 0 #777}
+.when-tools .module-link>span:last-child{position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:none;margin:0;font-size:10px}
+.when-tools .module-link[aria-current=page]{background:#050505;color:#fff;border:1px solid #fff;box-shadow:inset 0 0 0 1px #fff}
+@media(max-width:380px){.stage .other-spaces .switch-space,.stage .other-spaces .switch-space[data-org=bki]{width:100%;height:auto;min-height:34px;max-width:none;font-size:9px}.when-tools .module-link,.when-tools .module-link[aria-current=page]{min-width:100px}}
 </style>
 </head>
 <body>
@@ -301,7 +310,7 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
       </section>
       <section class="shared-question when-question" aria-labelledby="whenTitle">
         <h2 class="spine-title" id="whenTitle">When?</h2>
-        <div class="when-tools"><button class="module-link" type="button" data-view="calendar"><span class="module-icon"><svg class="nav-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M8 3.5v4M16 3.5v4M4 9.5h16M8 13h2M14 13h2M8 16.5h2M14 16.5h2"/></svg></span><span>Calendar</span></button></div>
+        <div class="when-tools"><button class="module-link" type="button" data-view="calendar" aria-label="Open Calendar"><span>Calendar</span></button></div>
       </section>
     </nav>
     <aside class="other-spaces" id="otherSpaces" aria-label="Other workspaces"></aside>
@@ -592,8 +601,9 @@ nav.spine{display:grid;grid-template-columns:1fr;align-content:center;gap:10px;p
     const active=adminActive
       ? `<div class="hero-org admin" role="group" aria-label="Settings selected"><span class="hero-mark">⚙</span><span class="hero-name">Settings</span><span class="hero-caption">Workspace controls</span></div>`
       : `<div class="hero-org" role="group" aria-label="${esc(orgName())} selected"><span class="hero-mark">${ORG_MARKS[data.org]||'BK'}</span><span class="hero-name">${esc(orgName())}</span><span class="hero-caption">Current workspace</span></div>`;
-    const orgOptions=Object.entries(ORGS).filter(([key])=>(firebaseOrgKeys===null||firebaseOrgKeys.includes(key))&&(adminActive||key!==data.org)).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="false"><span class="switch-mark">${ORG_MARKS[key]}</span></button>`).join('');
-    const adminOption=adminActive?'':`<button class="switch-space admin" type="button" data-view="admin" aria-label="Open Settings" aria-pressed="false"><span class="switch-mark">⚙</span></button>`;
+    const switchLabels={bki:'Bridge Kids',ourplace:'Our Place',kizazi:'Kizazi'};
+    const orgOptions=Object.entries(ORGS).filter(([key])=>(firebaseOrgKeys===null||firebaseOrgKeys.includes(key))&&(adminActive||key!==data.org)).map(([key,label])=>`<button class="switch-space" type="button" data-org="${key}" aria-label="Switch to ${esc(label)}" aria-pressed="false">${esc(switchLabels[key]||label)}</button>`).join('');
+    const adminOption=adminActive?'':`<button class="switch-space admin" type="button" data-view="admin" aria-label="Open Settings" aria-pressed="false">Settings</button>`;
     $('#focusSpace').innerHTML=active+`<div class="focus-team"><h2 class="spine-title team-title">Who?</h2>
       <button class="module-link team-link who-choice" type="button" data-view="myview"><span>Me</span></button>
       <button class="module-link team-link who-choice" type="button" data-action="open-room" data-id="Board"><span>Board Members</span></button>
