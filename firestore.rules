@@ -25,7 +25,7 @@ service cloud.firestore {
 
     match /orgs/{orgId}/members/{email} {
       allow get: if signedIn() && (email == emailKey() || admin(orgId));
-      allow list: if admin(orgId);
+      allow list: if member(orgId);
       allow create, update: if admin(orgId)
         && request.resource.data.email == email
         && request.resource.data.role in ['admin', 'member'];
